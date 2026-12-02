@@ -1,0 +1,9 @@
+State,Order,Response in month 0 (pp),Cumulative months 1-12 (pp),Peak |response| (pp),Months with 95% band excluding zero,"FEVD: EPU share of REC, h=1 (%)","FEVD: EPU share of REC, h=6 (%)","FEVD: EPU share of REC, h=12 (%)"
+AZ,EPU first,1.461,-0.3847,1.461,"0, 3",4.2676,7.0064,7.0291
+AZ,REC first,0.0,0.3413,1.2167,3,0.0,4.1985,4.2477
+CA,EPU first,-0.1736,0.8102,0.5162,none,0.0496,0.7222,0.783
+CA,REC first,0.0,0.6747,0.4632,none,0.0,0.7821,0.8453
+NM,EPU first,-2.4578,0.3308,2.4578,0,2.2317,2.7478,2.7578
+NM,REC first,0.0,-0.3897,1.2055,none,0.0,1.0058,1.0229
+TX,EPU first,-0.4969,0.0568,1.7749,3,0.1465,3.394,3.4551
+TX,REC first,0.0,-0.279,1.8472,3,0.0,3.0876,3.1633

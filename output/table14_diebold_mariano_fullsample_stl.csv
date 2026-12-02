@@ -1,0 +1,49 @@
+State,Horizon,Question,Model 1,Model 2,DM stat,p-value,Reading
+AZ,1,Does EPU improve the VARX?,VARX,VARX no EPU,-0.8872,0.3769,no significant difference
+AZ,1,VARX against the ARIMA benchmark,VARX,ARIMA,1.5516,0.1236,no significant difference
+AZ,1,ARIMA against the mean,ARIMA,Mean,-1.8389,0.0686,no significant difference
+AZ,1,VARX against the mean,VARX,Mean,-0.5998,0.5498,no significant difference
+AZ,6,Does EPU improve the VARX?,VARX,VARX no EPU,-0.9198,0.3597,no significant difference
+AZ,6,VARX against the ARIMA benchmark,VARX,ARIMA,0.2471,0.8053,no significant difference
+AZ,6,ARIMA against the mean,ARIMA,Mean,-0.7873,0.4328,no significant difference
+AZ,6,VARX against the mean,VARX,Mean,-0.9797,0.3294,no significant difference
+AZ,12,Does EPU improve the VARX?,VARX,VARX no EPU,-1.111,0.269,no significant difference
+AZ,12,VARX against the ARIMA benchmark,VARX,ARIMA,-0.3247,0.746,no significant difference
+AZ,12,ARIMA against the mean,ARIMA,Mean,-0.1135,0.9099,no significant difference
+AZ,12,VARX against the mean,VARX,Mean,-0.7162,0.4754,no significant difference
+CA,1,Does EPU improve the VARX?,VARX,VARX no EPU,-1.1363,0.2583,no significant difference
+CA,1,VARX against the ARIMA benchmark,VARX,ARIMA,-0.6902,0.4915,no significant difference
+CA,1,ARIMA against the mean,ARIMA,Mean,0.6697,0.5044,no significant difference
+CA,1,VARX against the mean,VARX,Mean,0.0447,0.9644,no significant difference
+CA,6,Does EPU improve the VARX?,VARX,VARX no EPU,-0.4575,0.6482,no significant difference
+CA,6,VARX against the ARIMA benchmark,VARX,ARIMA,2.2951,0.0236,ARIMA more accurate
+CA,6,ARIMA against the mean,ARIMA,Mean,-0.5008,0.6175,no significant difference
+CA,6,VARX against the mean,VARX,Mean,1.9592,0.0526,no significant difference
+CA,12,Does EPU improve the VARX?,VARX,VARX no EPU,-0.6902,0.4915,no significant difference
+CA,12,VARX against the ARIMA benchmark,VARX,ARIMA,1.9977,0.0482,ARIMA more accurate
+CA,12,ARIMA against the mean,ARIMA,Mean,-1.0012,0.3189,no significant difference
+CA,12,VARX against the mean,VARX,Mean,2.0676,0.041,Mean more accurate
+NM,1,Does EPU improve the VARX?,VARX,VARX no EPU,1.6901,0.0938,no significant difference
+NM,1,VARX against the ARIMA benchmark,VARX,ARIMA,1.6526,0.1013,no significant difference
+NM,1,ARIMA against the mean,ARIMA,Mean,-2.2345,0.0275,ARIMA more accurate
+NM,1,VARX against the mean,VARX,Mean,-0.9758,0.3313,no significant difference
+NM,6,Does EPU improve the VARX?,VARX,VARX no EPU,1.809,0.0732,no significant difference
+NM,6,VARX against the ARIMA benchmark,VARX,ARIMA,2.3693,0.0196,ARIMA more accurate
+NM,6,ARIMA against the mean,ARIMA,Mean,-3.2391,0.0016,ARIMA more accurate
+NM,6,VARX against the mean,VARX,Mean,1.3896,0.1675,no significant difference
+NM,12,Does EPU improve the VARX?,VARX,VARX no EPU,2.2306,0.0277,VARX no EPU more accurate
+NM,12,VARX against the ARIMA benchmark,VARX,ARIMA,1.6416,0.1035,no significant difference
+NM,12,ARIMA against the mean,ARIMA,Mean,-5.352,0.0,ARIMA more accurate
+NM,12,VARX against the mean,VARX,Mean,1.1715,0.2439,no significant difference
+TX,1,Does EPU improve the VARX?,VARX,VARX no EPU,0.1241,0.9015,no significant difference
+TX,1,VARX against the ARIMA benchmark,VARX,ARIMA,3.0966,0.0025,ARIMA more accurate
+TX,1,ARIMA against the mean,ARIMA,Mean,-2.9439,0.004,ARIMA more accurate
+TX,1,VARX against the mean,VARX,Mean,-2.1654,0.0325,VARX more accurate
+TX,6,Does EPU improve the VARX?,VARX,VARX no EPU,7.3424,0.0,VARX no EPU more accurate
+TX,6,VARX against the ARIMA benchmark,VARX,ARIMA,4.9046,0.0,ARIMA more accurate
+TX,6,ARIMA against the mean,ARIMA,Mean,-3.8606,0.0002,ARIMA more accurate
+TX,6,VARX against the mean,VARX,Mean,-1.0277,0.3064,no significant difference
+TX,12,Does EPU improve the VARX?,VARX,VARX no EPU,4.4194,0.0,VARX no EPU more accurate
+TX,12,VARX against the ARIMA benchmark,VARX,ARIMA,3.8624,0.0002,ARIMA more accurate
+TX,12,ARIMA against the mean,ARIMA,Mean,-4.1032,0.0001,ARIMA more accurate
+TX,12,VARX against the mean,VARX,Mean,-0.4193,0.6758,no significant difference

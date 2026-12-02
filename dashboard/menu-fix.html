@@ -1,0 +1,26 @@
+<script>
+// Plotly measures a dropdown while its page is still hidden, so the box comes out too narrow.
+// When a page or tab becomes visible, redraw the menus that are too narrow for their text.
+(function () {
+  function fix() {
+    if (!window.Plotly) return;
+    document.querySelectorAll('.js-plotly-plot').forEach(function (g) {
+      if (!g.offsetWidth || !g.layout || !g.layout.updatemenus || !g.layout.updatemenus.length) return;
+      var h = g.querySelector('.updatemenu-header');
+      if (!h) return;
+      var box = h.querySelector('rect').getBoundingClientRect().width;
+      var txt = h.querySelector('text').getBoundingClientRect().width;
+      if (box >= txt + 30) return;
+      var f = (g.layout.updatemenus[0].font || {}).size || 12;
+      window.Plotly.relayout(g, {'updatemenus[0].font.size': Math.round(f) + (g.__flip ? 0 : 0.001)});
+      g.__flip = !g.__flip;
+    });
+  }
+  function later(list) { list.forEach(function (t) { setTimeout(fix, t); }); }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.nav-link, .nav-tabs, [role="tab"]')) later([300, 900, 2000]);
+  });
+  window.addEventListener('load', function () { later([600, 1500, 3000]); });
+  window.addEventListener('hashchange', function () { later([300, 900]); });
+})();
+</script>

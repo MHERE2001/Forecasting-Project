@@ -1,0 +1,79 @@
+/*-- scss:defaults --*/
+
+// Palette: muted blue (the blue of the personal site) with coffee browns on a warm cream background.
+$blue:        #517a9e;
+$blue-dark:   #8b6b52;
+$coffee:      #8b6b52;
+$coffee-soft: #c9a98a;
+$cream:       #fcf6f7;
+$sand:        #e9dfd3;
+$ink:         #2f3b47;
+
+$font-family-sans-serif: "Inter", "Helvetica Neue", Arial, sans-serif;
+$headings-font-family: Georgia, "Times New Roman", serif;
+$headings-font-weight: 600;
+
+$primary:   $blue;
+$secondary: $coffee;
+$body-bg:   $cream;
+$body-color: $ink;
+$link-color: #f28c28;
+$navbar-bg: $blue;
+$navbar-fg: #FFFFFF;
+
+/*-- scss:rules --*/
+
+h1, h2, h3 { color: $blue-dark; }
+
+// Cards: white, rounded, soft shadow. Header is a quiet serif title with a thin sand line.
+.card {
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(60, 45, 30, .10);
+}
+.card-header {
+  background-color: #fff;
+  border-bottom: 1px solid $sand;
+  font-family: $headings-font-family;
+  font-weight: 600;
+  font-size: 1.02rem;
+  color: $blue-dark;
+}
+.nav-tabs .nav-link.active {
+  border-bottom: 3px solid #e57fa6;
+  color: $blue-dark;
+  font-weight: 600;
+}
+.nav-tabs .nav-link { color: $coffee; }
+
+// Value boxes: rounded and a little quieter.
+.bslib-value-box { border-radius: 14px; box-shadow: 0 1px 4px rgba(60, 45, 30, .12); color: #fff !important; }
+.bslib-value-box * { color: #fff !important; }
+.bslib-value-box .value-box-showcase { display: none !important; }
+.bslib-value-box .value-box-title { font-size: .95rem; }
+.bslib-value-box .value-box-value, .bslib-value-box .value-box-value p { font-size: 1.5rem !important; line-height: 1.15; font-family: $headings-font-family; white-space: nowrap; }
+.bslib-value-box .value-box-area { padding: .45rem .9rem !important; }
+.bslib-value-box p { margin-bottom: .1rem; }
+
+// Small text, compact tables, and notes under charts.
+.table { font-size: 0.8rem; }
+.table td, .table th { padding: .22rem .5rem !important; }
+.table thead th { color: $blue-dark; border-bottom: 2px solid $sand; }
+.table-striped > tbody > tr:nth-of-type(odd) > * { background-color: rgba($sand, .35); }
+.card-body p { margin-bottom: .45rem; font-size: .92rem; }
+.card-body p.note { font-size: .78rem; margin: 0 0 .3rem 0; line-height: 1.3; color: #6b6258;
+                    flex: 0 0 auto !important; min-height: 1.4rem; overflow: visible; }
+.table td, .table th { white-space: nowrap; }
+.table td:nth-child(3) { white-space: normal; }
+
+// Takeaway list on the Overview page.
+.take { display: flex !important; flex-direction: row !important; justify-content: space-between; align-items: center; text-align: left;
+         flex: 0 0 auto !important; min-height: 3rem; border-left: 4px solid #e57fa6;
+         background: #fbf8f4; border-radius: 8px; padding: .5rem .8rem; margin-bottom: .4rem; }
+.take > div:first-child { flex: 1 1 auto; }
+.take b { color: $blue-dark; font-size: .92rem; display: block; }
+.take small { color: #6b6258; display: block; font-size: .78rem; }
+.take .big { flex: 0 0 auto; font-family: $headings-font-family; font-size: 1.4rem; font-weight: 700; color: #6a3fb5; margin-left: 1rem; white-space: nowrap; }
+
+// Glossary on the About page: narrow first column.
+.card-body table td:first-child, .card-body table th:first-child { width: 16%; font-weight: 600; }

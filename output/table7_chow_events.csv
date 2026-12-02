@@ -1,0 +1,20 @@
+Event,State,Role,Month,Month confidence,F,p,Mean growth before,Mean growth after,Nearest detected break,Significant at 5%,Significant after Bonferroni
+AZ_2006_11,AZ,main,2006-11,Medium,0.5061,0.4774,-0.1244,0.5893,none,no,no
+US_ARRA,AZ,robustness,2009-02,Verify,0.5389,0.4635,-0.0267,0.637,none,no,no
+US_IRA,AZ,robustness,2022-08,Verify,1.0548,0.3052,0.2465,1.4604,none,no,no
+CA_2002_09,CA,main,2002-09,Medium,0.3865,0.5346,1.4455,0.2585,none,no,no
+CA_2006_09,CA,main,2006-09,High,0.1583,0.691,0.6788,0.2348,none,no,no
+CA_2011_04,CA,main,2011-04,High,0.1414,0.7071,0.5451,0.19,none,no,no
+CA_2015_10,CA,main,2015-10,High,0.1152,0.7346,0.1995,0.518,none,no,no
+CA_2018_09,CA,main,2018-09,High,0.0003,0.9852,0.3273,0.346,none,no,no
+US_ARRA,CA,robustness,2009-02,Verify,0.0897,0.7647,0.1293,0.4274,none,no,no
+US_IRA,CA,robustness,2022-08,Verify,0.0666,0.7965,0.2831,0.6192,none,no,no
+NM_2004_03,NM,main,2004-03,High,0.3685,0.5443,3.1048,1.3296,none,no,no
+NM_2007_03,NM,main,2007-03,High,0.3347,0.5633,2.5297,1.2343,none,no,no
+NM_2019_03,NM,main,2019-03,High,0.0259,0.8724,1.6434,1.3017,none,no,no
+US_ARRA,NM,robustness,2009-02,Verify,0.1935,0.6603,2.165,1.2595,none,no,no
+US_IRA,NM,robustness,2022-08,Verify,0.063,0.802,1.6468,0.9707,none,no,no
+TX_2005_08,TX,main,2005-08,Medium,0.007,0.9335,1.5707,1.383,none,no,no
+TX_2021_06,TX,robustness,2021-06,High,0.099,0.7533,1.5495,0.8664,none,no,no
+US_ARRA,TX,robustness,2009-02,Verify,0.2804,0.5968,2.0848,1.1065,none,no,no
+US_IRA,TX,robustness,2022-08,Verify,0.0709,0.7903,1.5121,0.8684,none,no,no

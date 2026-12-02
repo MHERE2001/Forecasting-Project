@@ -1,0 +1,45 @@
+Group,Variable,State,N,Mean,Median,Std. dev.,Min,Max
+National,WTI,US,304,65.24,63.97,24.39,16.55,133.88
+National,Henry Hub,US,304,4.31,3.7,2.15,1.49,13.42
+National,WTI (real),US,304,48.42,44.57,17.84,11.35,108.11
+National,Henry Hub (real),US,304,3.39,2.8,1.99,0.84,11.84
+National,Industrial production,US,304,97.48,99.09,4.72,84.56,104.1
+National,EPU,US,304,153.99,134.92,86.31,44.78,724.94
+National,CPU,US,304,212.72,156.12,170.96,19.8,916.28
+National,GPR,US,304,111.54,96.54,53.19,46.9,512.53
+State,REC (incl. hydro),AZ,304,904.65,770.71,417.91,361.41,2691.19
+State,REC (excl. hydro),AZ,304,356.02,226.18,441.39,0.45,2202.51
+State,Retail price (real),AZ,304,7.2,7.11,0.59,6.21,8.67
+State,Coincident index,AZ,304,122.46,113.16,33.84,77.43,189.73
+Component,Hydro,AZ,304,548.63,539.1,117.09,271.08,1027.85
+Component,Wind,AZ,304,55.13,32.67,74.94,0.0,363.32
+Component,Solar (utility),AZ,304,288.2,183.57,369.85,0.0,1898.01
+Component,Geothermal,AZ,304,0.0,0.0,0.0,0.0,0.0
+Component,Biomass,AZ,304,12.69,15.74,6.83,0.0,22.96
+State,REC (incl. hydro),CA,304,6065.8,5510.2,2221.68,2572.69,12371.06
+State,REC (excl. hydro),CA,304,3633.81,2849.41,1929.64,1504.66,9452.14
+State,Retail price (real),CA,304,11.62,11.2,1.67,8.71,17.0
+State,Coincident index,CA,304,120.69,113.93,28.21,83.16,176.18
+Component,Hydro,CA,304,2431.99,2296.0,1077.78,639.63,5827.19
+Component,Wind,CA,304,829.13,716.04,508.92,109.26,2142.83
+Component,Solar (utility),CA,304,1317.81,382.87,1596.37,0.58,6557.0
+Component,Geothermal,CA,304,1003.94,1012.26,83.83,636.38,1147.97
+Component,Biomass,CA,304,482.93,488.33,61.69,320.06,751.74
+State,REC (incl. hydro),NM,304,513.96,233.85,565.68,11.38,2709.75
+State,REC (excl. hydro),NM,304,499.79,219.51,569.31,0.0,2709.75
+State,Retail price (real),NM,304,6.44,6.49,0.66,4.58,7.98
+State,Coincident index,NM,304,111.58,107.43,19.76,81.16,150.94
+Component,Hydro,NM,304,14.17,13.69,8.34,-42.07,41.19
+Component,Wind,NM,304,406.71,193.6,450.66,0.0,1982.7
+Component,Solar (utility),NM,304,90.31,32.61,138.66,0.0,720.05
+Component,Geothermal,NM,304,1.37,0.0,1.97,0.0,7.75
+Component,Biomass,NM,304,1.41,1.46,0.69,0.0,5.24
+State,REC (incl. hydro),TX,304,5115.68,3240.38,4879.54,217.82,21298.99
+State,REC (excl. hydro),TX,304,5032.05,3176.0,4880.44,134.07,21176.39
+State,Retail price (real),TX,304,6.77,6.53,1.1,5.13,9.8
+State,Coincident index,TX,304,124.07,119.51,30.58,82.37,184.66
+Component,Hydro,TX,304,83.63,78.39,54.18,2.83,383.86
+Component,Wind,TX,304,4244.03,3044.27,3779.7,55.82,15130.87
+Component,Solar (utility),TX,304,674.75,14.87,1364.68,-0.0,6489.78
+Component,Geothermal,TX,304,0.0,0.0,0.0,0.0,0.0
+Component,Biomass,TX,304,113.27,111.34,26.62,42.91,200.57

@@ -1,0 +1,19 @@
+Event,State,Month,Type,Direction,Months before,Months after,Role,Used in models,Month confidence,Source
+TX_1999_06,TX,1999-06,RPS creation,+,0,304,context,no,Medium,https://capitol.texas.gov/billlookup/History.aspx?LegSess=76R&Bill=SB7
+TX_2005_08,TX,2005-08,RPS tightening,+,55,249,main,main,Medium,https://capitol.texas.gov/tlodocs/791/billtext/html/SB00020S.htm
+TX_2021_06,TX,2021-06,Grid reliability reform (not RPS),?,245,59,robustness,robustness,High,https://gov.texas.gov/news/post/governor-abbott-signs-ercot-reforms-power-grid-weatherization-legislation-into-law
+CA_2002_09,CA,2002-09,RPS creation,+,20,284,main,main,Medium,https://rps.cpuc.ca.gov
+CA_2006_09,CA,2006-09,RPS tightening,+,68,236,main,main,High,https://rps.cpuc.ca.gov
+CA_2011_04,CA,2011-04,RPS tightening,+,123,181,main,main,High,https://rps.cpuc.ca.gov
+CA_2015_10,CA,2015-10,RPS tightening,+,177,127,main,main,High,https://docs.cpuc.ca.gov/PublishedDocs/Published/G000/M325/K120/325120337.PDF
+CA_2018_09,CA,2018-09,RPS tightening,+,212,92,main,main,High,https://www.cpuc.ca.gov/-/media/cpuc-website/files/uploadedfiles/cpuc_public_website/content/utilities_and_industries/energy_-_electricity_and_natural_gas/2020-rps-annual-report.pdf
+NM_2004_03,NM,2004-03,RPS creation,+,38,266,main,main,High,https://nmlegis.gov/sessions/04%20Regular/final2/SB0043.pdf
+NM_2007_03,NM,2007-03,RPS tightening,+,74,230,main,main,High,https://archive.ilsr.org/?p=2569
+NM_2019_03,NM,2019-03,RPS tightening,+,218,86,main,main,High,https://www.governor.state.nm.us/2019/03/22/governor-signs-landmark-energy-legislation-establishing-new-mexico-as-a-national-leader-in-renewable-transition-efforts/
+AZ_2006_11,AZ,2006-11,RPS creation (by commission rule),+,70,234,main,main,Medium,https://azcc.gov/utilities/industry-types/electric/renewable-energy-standard-and-tariff
+AZ_2025_08,AZ,2025-08,Repeal process step,-,295,9,context,no,Medium,https://www.power-eng.com/business/policy-and-regulation/arizona-regulators-move-to-repeal-states-renewable-energy-standard/
+AZ_2026_03,AZ,2026-03,RPS repeal,-,302,2,context,no,High,https://azcc.gov/news/home/2026/03/05/acc-votes-to-eliminate-renewable-energy-standard-and-tariff-(rest)-rules
+US_ARRA,ALL,2009-02,Federal,+,97,207,robustness,robustness,Verify,https://www.instituteforenergyresearch.org/?p=105998
+US_PATH,ALL,2015-12,Federal,+,179,125,context,no,Verify,https://www.fnrel.org/publications/bookstore/secure/meln3-2025ddd/renew
+US_IRA,ALL,2022-08,Federal,+,259,45,robustness,robustness,Verify,https://www.instituteforenergyresearch.org/?p=105998
+US_OBBBA,ALL,2025-07,Federal,-,294,10,context,no,High,https://www.pierceatwood.com/alerts/congress-phases-out-energy-tax-credits

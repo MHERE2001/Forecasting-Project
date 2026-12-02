@@ -1,0 +1,579 @@
+---
+title: "Does Policy Uncertainty Move Renewable Generation?"
+subtitle: "Texas, New Mexico, Arizona, and California, 2001 to 2026"
+author: "Mechelle Hernandez"
+format:
+  dashboard:
+    theme: [cosmo, dashboard-theme.scss]
+    scrolling: false
+    include-after-body: menu-fix.html
+    nav-buttons:
+      - icon: github
+        href: https://github.com/mhere2001/REPO-NAME
+      - icon: file-earmark-text
+        href: https://github.com/mhere2001/REPO-NAME/blob/main/paper/paper.pdf
+jupyter: python3
+execute:
+  echo: false
+  warning: false
+---
+
+```{python}
+# Setup. Loads the cleaned data (data/clean) and the result tables (output)
+# written by the scripts in code/. Paths are relative to the dashboard/ folder,
+# so the dashboard rebuilds with: cd dashboard, then quarto render
+import pandas as pd, numpy as np
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+from IPython.display import HTML, display
+
+DATA, OUT = "../data/clean/", "../output/"
+STATES = ["AZ", "CA", "NM", "TX"]
+NAMES = {"AZ": "Arizona", "CA": "California", "NM": "New Mexico", "TX": "Texas"}
+COL = {"AZ": "#7b4fc9", "CA": "#f28c28", "NM": "#f2b705", "TX": "#2f7de1"}
+MODELCOL = {"Mean": "#b9b4cc", "ARIMA": "#2f7de1", "VARX": "#f28c28", "VARX no EPU": "#7b4fc9"}
+LAYOUT = dict(template="simple_white", font=dict(family="Arial, Helvetica, sans-serif", size=12),
+              margin=dict(t=48, l=55, r=15, b=40), hovermode="x unified")
+
+state = pd.read_csv(DATA + "state_monthly.csv", parse_dates=["date"]).sort_values(["state", "date"])
+nat = pd.read_csv(DATA + "national_monthly.csv", parse_dates=["date"])
+events = pd.read_csv(DATA + "regulatory_events.csv")
+
+def show(fig, h=None):
+    """Return the figure so that Quarto draws it and sizes it to its dashboard card."""
+    fig.update_layout(autosize=True, height=None, width=None)
+    return fig
+
+def table(df, digits=3):
+    """Show a data frame as a compact HTML table."""
+    display(HTML(df.round(digits).to_html(index=False, classes="table table-sm table-striped", border=0)))
+
+PAD = ""
+STATE_LABEL = dict(text="<b>State:</b>", x=0, y=1.0, xref="paper", yref="paper", xanchor="left", yanchor="bottom",
+                   yshift=7, showarrow=False, font=dict(size=12, color="#4a3a6b"))
+
+def state_buttons(n_per_state, first="AZ", total=None, x=0.06, y=1.0):
+    """Dropdown that shows only the traces of one state (n_per_state consecutive traces each)."""
+    total = total or len(STATES) * n_per_state
+    btn = []
+    for i, s in enumerate(STATES):
+        vis = [False] * total
+        for k in range(n_per_state):
+            vis[i * n_per_state + k] = True
+        btn.append(dict(label=NAMES[s], method="update", args=[{"visible": vis}]))
+    return [dict(type="dropdown", direction="down", active=0, buttons=btn, x=x, y=y, xanchor="left", yanchor="bottom",
+                 bgcolor="white", bordercolor="#7b4fc9", borderwidth=1, font=dict(size=12, color="#4a3a6b"),
+                 pad=dict(t=2, b=2, l=4, r=4), showactive=True)]
+```
+
+```{python}
+# Numbers used in the value boxes (all computed from the output tables).
+gr = pd.read_csv(OUT + "table22_var5_granger.csv")
+gmain = gr[(gr.Spec == "main") & (gr.Test == "EPU -> REC")]
+n_gr = int((gmain["p (VAR Granger F)"] < 0.05).sum())
+n_nw = int((gmain["p (Newey-West)"] < 0.05).sum())
+acc = pd.read_csv(OUT + "table13_forecast_accuracy.csv")
+best = acc.loc[acc.groupby(["State", "Horizon"]).RMSE.idxmin()]
+n_arima = int((best.Model == "ARIMA").sum())
+dmt = pd.read_csv(OUT + "table14_diebold_mariano.csv")
+epu_dm = dmt[dmt.Question.str.startswith("Does EPU")]
+n_epu_sig = int(((epu_dm["p-value"] < 0.05) & (epu_dm["DM stat"] < 0)).sum())
+n_months = state.date.nunique()
+fv = pd.read_csv(OUT + "table23_var5_irf_fevd.csv")
+paths = pd.read_csv(OUT + "table28_var5_irf_fevd_paths.csv")
+diag_main = pd.read_csv(OUT + "table21_var5_diagnostics.csv")
+diag_main = diag_main[diag_main.Spec == "main"]
+n_band = int((fv["Months with 95% band excluding zero"] != "none").sum())
+max_fevd = float(fv["FEVD: EPU share of REC, h=12 (%)"].max())
+```
+
+# About
+
+## Row {height=44%}
+
+### Column {width=50%}
+
+::: {.card title="What is this study about?"}
+Renewable electricity grows with new laws and new projects. But companies may wait when the future looks unclear. This study asks a simple question. **Does uncertainty about economic policy help us predict how much renewable electricity a state produces?**
+
+We look at four states, Texas, New Mexico, Arizona, and California. The data are monthly, from January 2001 to April 2026. We use the uncertainty index of Baker, Bloom, and Davis (EPU), a climate policy index (CPU), and state laws that require utilities to buy renewable power (RPS).
+:::
+
+### Column {width=50%}
+
+::: {.card title="How to use this dashboard"}
+- **Overview** shows the main numbers and the map.
+- **Data** shows the series and where the electricity comes from.
+- **Estimation** shows the models. Do past values of uncertainty help predict renewable generation?
+- **Forecasts** tests if adding uncertainty gives better forecasts.
+- **Replication** explains how to rebuild everything.
+
+Charts with a state menu in the top-left corner can be changed. Hover over a chart to see the numbers. The full paper is linked in the top-right corner.
+:::
+
+## Row {height=56%}
+
+::: {.card title="Words used in this dashboard"}
+| Term | Plain meaning |
+|:--|:--|
+| REC | Renewable electricity generated in a state each month (hydro, wind, solar, geothermal, and biomass). |
+| EPU | Economic Policy Uncertainty index. A higher value means more uncertainty in the news. |
+| CPU | Climate Policy Uncertainty index. The same idea for climate policy. |
+| RPS | Renewable Portfolio Standard. A state law that requires utilities to use a share of renewable power. |
+| VARX | A model that uses past values of several variables to explain each one, plus outside controls. |
+| Granger test | Asks if past values of one variable help predict another. Reject means they help. |
+| Impulse response | How REC changes in the months after a sudden rise in uncertainty. |
+| Variance decomposition | How much of the forecast error of REC comes from each shock. |
+| RMSE | Average size of the forecast error. Lower is better. |
+| Diebold-Mariano | Tests if one forecast model is really better than another or only by chance. |
+:::
+
+# Overview
+
+## Row {height=18%}
+
+```{python}
+#| content: valuebox
+#| title: "Observations"
+#| icon: calendar3
+#| color: "#6a3fb5"
+# State-months used: 4 states times the months in the sample.
+dict(value=f"{len(state):,}")
+```
+
+```{python}
+#| content: valuebox
+#| title: "Sample period"
+#| icon: clock-history
+#| color: "#f28c28"
+dict(value=f"{state.date.min():%b %Y} – {state.date.max():%b %Y}")
+```
+
+```{python}
+#| content: valuebox
+#| title: "EPU predicts REC (F / NW)"
+#| icon: graph-up-arrow
+#| color: "#2f7de1"
+dict(value=f"{n_gr} / {n_nw}")
+```
+
+```{python}
+#| content: valuebox
+#| title: "EPU improves forecast"
+#| icon: bullseye
+#| color: "#2bb3a3"
+dict(value=f"{n_epu_sig} of {len(epu_dm)}")
+```
+
+```{python}
+#| content: valuebox
+#| title: "ARIMA is best"
+#| icon: trophy
+#| color: "#e57fa6"
+dict(value=f"{n_arima} of {len(best)}")
+```
+
+## Row {height=82%}
+
+### Column {width=45%}
+
+```{python}
+#| title: "The four states: renewable generation (REC) and regulatory events"
+# Map of the four states. REC is net generation from renewable sources (EIA).
+# Buttons switch what the color shows. Hover shows the numbers.
+last12 = state[state.date > state.date.max() - pd.DateOffset(months=12)]
+first12 = state[state.date < state.date.min() + pd.DateOffset(months=12)]
+lvl = last12.groupby("state").rec_total_kmwh.mean().reindex(STATES) / 1000
+lvl0 = first12.groupby("state").rec_total_kmwh.mean().reindex(STATES) / 1000
+nonhydro = (100 * last12.groupby("state").rec_nonhydro_kmwh.sum() / last12.groupby("state").rec_total_kmwh.sum()).reindex(STATES)
+ev = events[events["role"].str.lower().eq("main")] if "role" in events.columns else events
+nev = ev.groupby("state").size().reindex(STATES).fillna(0).astype(int) if "state" in ev.columns else pd.Series(0, index=STATES)
+mult = (lvl / lvl0)
+views = {
+  "REC (TWh/month)": lvl,
+  "Non-hydro share (%)": nonhydro,
+  "Growth vs. 2001 (x)": mult,
+  "RPS events (count)": nev.astype(float),
+}
+hover = [f"<b>{NAMES[s]}</b><br>REC, last 12 months: {lvl[s]:.2f} TWh/month<br>Non-hydro share: {nonhydro[s]:.0f}%<br>Growth vs. 2001: {mult[s]:.1f}x<br>Main RPS events: {int(nev[s])}" for s in STATES]
+# Draw the state outlines ourselves from a small public topojson file (Natural Earth, 1:110m, in assets/),
+# so the map needs no web service. Each state is a filled polygon; the four study states carry the data.
+import json
+topo = json.load(open("assets/usa_states_110m.json"))
+sc, tr = topo["transform"]["scale"], topo["transform"]["translate"]
+arcs = []
+for arc in topo["arcs"]:
+    x = y = 0; pts = []
+    for dx, dy in arc:
+        x += dx; y += dy
+        pts.append((x * sc[0] + tr[0], y * sc[1] + tr[1]))
+    arcs.append(pts)
+def ring(idx):
+    """Join the arcs of one ring into a list of (lon, lat) points."""
+    out = []
+    for i in idx:
+        p = arcs[i] if i >= 0 else arcs[~i][::-1]
+        out += p if not out else p[1:]
+    return out
+def polygons(geom):
+    """Return the outer rings of a (Multi)Polygon topojson geometry."""
+    polys = geom["arcs"] if geom["type"] == "MultiPolygon" else [geom["arcs"]]
+    return [ring(p[0]) for p in polys]
+
+fig = go.Figure()
+for g in topo["objects"]["subunits"]["geometries"]:
+    sid = g["id"]
+    if sid in ("AK", "HI"):
+        continue
+    for r in polygons(g):
+        lon, lat = zip(*r)
+        if sid in STATES:
+            continue
+        _ = fig.add_trace(go.Scatter(x=lon, y=lat, mode="lines", fill="toself", fillcolor="#ebe9ee",
+                                 line=dict(color="white", width=0.6), hoverinfo="skip", showlegend=False))
+# One trace per state and view; the buttons show one view at a time.
+vmin = {k: (v.min(), v.max()) for k, v in views.items()}
+palette = ["#e9e1f7", "#5b2fb0"]
+def shade(v, k):
+    lo, hi = vmin[k]
+    f = 0.5 if hi == lo else (v - lo) / (hi - lo)
+    a = [int(palette[0][i:i + 2], 16) for i in (1, 3, 5)]; b = [int(palette[1][i:i + 2], 16) for i in (1, 3, 5)]
+    return "rgb(%d,%d,%d)" % tuple(int(a[j] + f * (b[j] - a[j])) for j in range(3))
+n_base = len(fig.data)
+for k_i, (k, v) in enumerate(views.items()):
+    for g in topo["objects"]["subunits"]["geometries"]:
+        if g["id"] not in STATES:
+            continue
+        s_ = g["id"]
+        for r in polygons(g):
+            lon, lat = zip(*r)
+            _ = fig.add_trace(go.Scatter(x=lon, y=lat, mode="lines", fill="toself", fillcolor=shade(v[s_], k),
+                                     line=dict(color="white", width=1.2), text=hover[STATES.index(s_)], hoveron="fills",
+                                     hoverinfo="text", showlegend=False, visible=(k_i == 0)))
+# buttons: base states always visible, one view at a time
+vis_by_view = []
+sizes = []
+for k_i in range(len(views)):
+    n_per = sum(len(polygons(g)) for g in topo["objects"]["subunits"]["geometries"] if g["id"] in STATES)
+    sizes.append(n_per)
+btn = []
+for k_i, k in enumerate(views):
+    vis = [True] * n_base
+    for j in range(len(views)):
+        vis += [j == k_i] * sizes[j]
+    lo, hi = vmin[k]
+    btn.append(dict(label=k, method="update", args=[{"visible": vis}]))
+lo, hi = vmin[list(views)[0]]
+_ = fig.update_layout(updatemenus=[dict(buttons=btn, x=0, y=1.0, xanchor="left", yanchor="bottom", bgcolor="white", bordercolor="#7b4fc9", borderwidth=1, font=dict(size=12, color="#4a3a6b"), pad=dict(t=2, b=2, l=4, r=4))],
+                  annotations=[dict(text="Darker = higher. Hover a state for details.", x=0.02, y=0.02, xref="paper", yref="paper", showarrow=False, font=dict(size=11, color="#5b6b7c"), xanchor="left")],
+                  xaxis=dict(visible=False, range=[-125, -66]), yaxis=dict(visible=False, range=[24, 50], scaleanchor="x", scaleratio=1.27),
+                  margin=dict(t=40, l=0, r=0, b=0), plot_bgcolor="white", font=dict(family="Arial, Helvetica, sans-serif"))
+_ = fig.update_layout(autosize=True, height=None, width=None)
+fig
+```
+
+### Column {width=55%}
+
+```{python}
+#| title: "What should we take away?"
+# Three short takeaways, with the numbers computed from the result tables.
+display(HTML(f"""
+<div class="take"><div><b>Little evidence that uncertainty predicts renewable generation.</b>
+<small>States where EPU Granger-causes REC (ordinary test / Newey-West), out of 4.</small></div><div class="big">{n_gr} / {n_nw}</div></div>
+<div class="take"><div><b>EPU explains very little of the forecast error.</b>
+<small>Largest share of the 12-month forecast error variance of REC.</small></div><div class="big">{max_fevd:.1f}%</div></div>
+<div class="take"><div><b>A simple ARIMA forecasts best.</b>
+<small>Adding EPU improves the forecast in {n_epu_sig} of {len(epu_dm)} comparisons.</small></div><div class="big">{n_arima} of {len(best)}</div></div>
+"""))
+```
+
+```{python}
+#| title: "Renewable generation, all four states (thousand MWh)"
+fig = go.Figure()
+for s in STATES:
+    d = state[state.state == s]
+    _ = fig.add_trace(go.Scatter(x=d.date, y=d.rec_total_kmwh, name=NAMES[s], line=dict(color=COL[s], width=2)))
+_ = fig.update_layout(**LAYOUT, legend=dict(orientation="h", x=1, xanchor="right", y=1.0, yanchor="bottom", entrywidth=100))
+_ = fig.update_layout(autosize=True, height=None, width=None)
+fig
+```
+
+# Data
+
+## Row {height=52%}
+
+### Column {width=60%}
+
+```{python}
+#| title: "Raw and transformed series: REC level and monthly growth"
+# Top: raw level. Bottom: the transformation used in the models, 100 x log difference.
+# Dashed lines mark the main RPS dates of the selected state.
+fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08)
+for s in STATES:
+    d = state[state.state == s]
+    g = 100 * np.log(d.rec_total_kmwh).diff()
+    _ = fig.add_trace(go.Scatter(x=d.date, y=d.rec_total_kmwh, name=NAMES[s], line=dict(color=COL[s]), visible=(s == "AZ")), row=1, col=1)
+    _ = fig.add_trace(go.Scatter(x=d.date, y=g, name=NAMES[s], line=dict(color=COL[s], width=1), visible=(s == "AZ")), row=2, col=1)
+_ = fig.update_layout(**LAYOUT, showlegend=False, annotations=[STATE_LABEL], updatemenus=state_buttons(2))
+_ = fig.update_yaxes(title_text="REC (thousand MWh)", title_font=dict(size=11), row=1, col=1)
+_ = fig.update_yaxes(title_text="Growth (% per month)", title_font=dict(size=11), row=2, col=1)
+_ = fig.update_layout(autosize=True, height=None, width=None)
+fig
+```
+
+### Column {width=40%}
+
+```{python}
+#| title: "National uncertainty and oil price"
+fig = make_subplots(rows=3, cols=1, shared_xaxes=True, vertical_spacing=0.07)
+for r, (c, colr) in enumerate([("epu", "#7b4fc9"), ("cpu", "#e57fa6"), ("wti_real_usd_bbl", "#f28c28")], start=1):
+    _ = fig.add_trace(go.Scatter(x=nat.date, y=nat[c], showlegend=False, line=dict(color=colr, width=1.6)), row=r, col=1)
+_ = fig.update_layout(**{**LAYOUT, "margin": dict(t=15, l=60, r=15, b=35)})
+for r_, t_ in enumerate(["EPU index", "CPU index", "WTI (USD/bbl)"], start=1):
+    _ = fig.update_yaxes(title_text=t_, title_font=dict(size=11), row=r_, col=1)
+_ = fig.update_layout(autosize=True, height=None, width=None)
+fig
+```
+
+## Row {height=48%}
+
+### Column {width=60%}
+
+```{python}
+#| title: "Where the electricity comes from: renewable sources by state"
+# Stacked areas by source (thousand MWh). Hydro depends on rainfall, wind and solar do not.
+src = ["hydro_kmwh", "wind_kmwh", "solar_utility_kmwh", "geothermal_kmwh", "biomass_kmwh"]
+lab = ["Hydro", "Wind", "Solar (utility)", "Geothermal", "Biomass"]
+scol = ["#2f7de1", "#2bb3a3", "#f2b705", "#f28c28", "#e57fa6"]
+fig = go.Figure()
+for s in STATES:
+    d = state[state.state == s]
+    for c, l, k in zip(src, lab, scol):
+        _ = fig.add_trace(go.Scatter(x=d.date, y=d[c], stackgroup="one", name=l, line=dict(width=0.5, color=k),
+                                 visible=(s == "AZ"), legendgroup=l, showlegend=(s == "AZ")))
+_ = fig.update_layout(**LAYOUT, annotations=[STATE_LABEL], updatemenus=state_buttons(len(src)), legend=dict(orientation="h", x=1, xanchor="right", y=1.0, yanchor="bottom", entrywidth=95))
+_ = fig.update_layout(autosize=True, height=None, width=None)
+fig
+```
+
+### Column {width=40%}
+
+```{python}
+#| title: "Regulatory events (RPS laws and rules)"
+ev_show = events[events.role.isin(["main", "robustness"])].copy()
+ev_show["date"] = pd.to_datetime(ev_show["date"]).dt.strftime("%Y\u2011%m")
+table(ev_show[["state", "date", "law", "role", "month_confidence"]].rename(columns={"month_confidence": "date confidence"}), 3)
+```
+
+# Estimation
+
+## Row {height=18%}
+
+```{python}
+#| content: valuebox
+#| title: "Lags in the VARX"
+#| color: "#6a3fb5"
+dict(value=f"{int(diag_main.Lags.max())}")
+```
+
+```{python}
+#| content: valuebox
+#| title: "Largest root (stable if below 1)"
+#| color: "#2f7de1"
+dict(value=f"{diag_main['Largest root modulus'].max():.2f}")
+```
+
+```{python}
+#| content: valuebox
+#| title: "Shock bands that exclude zero"
+#| color: "#2bb3a3"
+dict(value=f"{n_band} of {len(fv)}")
+```
+
+## Row {height=46%}
+
+### Column {width=40%}
+
+```{python}
+#| title: "Granger tests (VARX, 5 lags): does EPU predict REC?"
+# Null hypothesis: the lags of the first variable have zero coefficients in the equation of the second.
+# A p-value below 0.05 rejects the null. NW = Newey-West errors.
+gm = gr[gr.Spec == "main"].drop(columns="Spec").copy()
+gm.columns = ["State", "Test", "p (F-test)", "p (NW)"]
+gm["Decision at 5%"] = np.where(gm["p (NW)"] < 0.05, "reject", "do not reject")
+table(gm, 3)
+```
+
+### Column {width=60%}
+
+```{python}
+#| title: "Response of REC growth to a one-sd EPU shock (95% band)"
+# Month-by-month impulse response (percentage points). The shaded band is the 95% Monte Carlo band.
+# The dashed line orders REC first instead of EPU first.
+fig = go.Figure()
+for s in STATES:
+    d = paths[(paths.State == s) & (paths.Order == "EPU first")]
+    d2 = paths[(paths.State == s) & (paths.Order == "REC first")]
+    x = list(d.Month)
+    _ = fig.add_trace(go.Scatter(x=x + x[::-1], y=list(d["Upper 95%"]) + list(d["Lower 95%"][::-1]), fill="toself",
+                             line=dict(width=0), fillcolor="rgba(123,79,201,0.18)", name="95% band", hoverinfo="skip", visible=(s == "AZ")))
+    _ = fig.add_trace(go.Scatter(x=x, y=d["IRF (pp)"], mode="lines+markers", name="EPU first", line=dict(color="#7b4fc9", width=2.4), visible=(s == "AZ")))
+    _ = fig.add_trace(go.Scatter(x=list(d2.Month), y=d2["IRF (pp)"], mode="lines", name="REC first", line=dict(color="#f28c28", width=2, dash="dash"), visible=(s == "AZ")))
+_ = fig.add_hline(y=0, line_color="gray", line_dash="dot")
+_ = fig.update_layout(**LAYOUT, xaxis_title="Months after the shock", yaxis_title="REC growth (pp)",
+                  annotations=[STATE_LABEL], updatemenus=state_buttons(3), legend=dict(orientation="h", x=1, xanchor="right", y=1.0, yanchor="bottom", entrywidth=95))
+_ = fig.update_layout(autosize=True, height=None, width=None)
+fig
+```
+
+## Row {.tabset height=36%}
+
+```{python}
+#| title: "Variance decomposition"
+# Share of the forecast error variance of REC explained by each shock (EPU first order), months 1 to 12.
+shocks = [("REC", "#b9b4cc"), ("Index", "#2bb3a3"), ("WTI", "#f2b705"), ("EPU", "#e57fa6")]
+fig = go.Figure()
+for s in STATES:
+    d = paths[(paths.State == s) & (paths.Order == "EPU first") & (paths.Month >= 1)]
+    for sh, colr in shocks:
+        _ = fig.add_trace(go.Bar(x=d.Month, y=d[f"FEVD share {sh} (%)"], name=sh, marker_color=colr,
+                             visible=(s == "AZ"), legendgroup=sh, showlegend=(s == "AZ")))
+_ = fig.update_layout(**LAYOUT, barmode="stack", xaxis_title="Months ahead", yaxis_title="Share of REC variance (%)",
+                  annotations=[STATE_LABEL], updatemenus=state_buttons(len(shocks)), legend=dict(orientation="h", x=1, xanchor="right", y=1.0, yanchor="bottom", entrywidth=70))
+_ = fig.update_layout(autosize=True, height=None, width=None)
+fig
+```
+
+```{python}
+#| title: "Unit roots (ADF)"
+# ADF null hypothesis: the series has a unit root. Reading combines ADF and KPSS (script 02).
+try:
+    ur = pd.read_csv(OUT + "table3_unit_root_tests.csv")
+    ur = ur[ur.Variable.astype(str).str.startswith("REC (incl")]
+    keep = [c for c in ["State", "Transformation", "ADF stat", "ADF cv 5%", "Joint reading"] if c in ur.columns]
+    table(ur[keep], 3)
+except FileNotFoundError:
+    display(HTML('<p class="note">Run script 02 to create output/table3_unit_root_tests.csv.</p>'))
+```
+
+```{python}
+#| title: "Diagnostics"
+dg = pd.read_csv(OUT + "table21_var5_diagnostics.csv")
+dg = dg[dg.Spec == "main"].drop(columns="Spec")
+table(dg, 3)
+display(HTML('<p class="note">Largest root below 1 means a stable system. Ljung-Box p above 0.05 means no leftover autocorrelation. ARCH-LM p below 0.05 means the variance changes over time.</p>'))
+```
+
+```{python}
+#| title: "Long-run link (Johansen)"
+vecm = pd.read_csv(OUT + "table24_vecm.csv")[["State", "Rank", "Alpha REC (VECM)", "p(alpha REC, Newey-West)", "p: EPU terms zero, with EC (Newey-West)"]]
+vecm.columns = ["State", "Rank", "Adjustment (alpha)", "p(alpha)", "p(EPU terms)"]
+table(vecm, 3)
+display(HTML('<p class="note">Rank is the number of long-run relations among REC, oil, activity, and price. The adjustment is the share of the gap that closes each month.</p>'))
+```
+
+```{python}
+#| title: "Volatility (GARCH)"
+ga = pd.read_csv(OUT + "table25_garch.csv")
+ga = ga[ga.Distribution == "normal"][["State", "alpha[1]", "beta[1]", "alpha+beta", "p: EPU lags zero (GARCH, robust Wald)"]]
+ga.columns = ["State", "alpha", "beta", "alpha+beta", "p(EPU lags)"]
+table(ga, 3)
+display(HTML('<p class="note">Estimated where ARCH-LM rejects constant variance. The EPU conclusion does not change.</p>'))
+```
+
+# Forecasts
+
+## Row {height=50%}
+
+### Column {width=50%}
+
+```{python}
+#| title: "Forecast error (RMSE, lower is better): the four models are close"
+# Expanding-window forecasts of REC growth, re-estimated every month, 112 origins.
+models = ["Mean", "ARIMA", "VARX", "VARX no EPU"]
+models = [m for m in models if m in set(acc.Model)]
+fig = go.Figure()
+for s in STATES:
+    d = acc[acc.State == s]
+    for m in models:
+        dm_ = d[d.Model == m]
+        _ = fig.add_trace(go.Bar(x=dm_.Horizon.astype(str) + " month(s)", y=dm_.RMSE, name=m, marker_color=MODELCOL[m],
+                             visible=(s == "AZ"), legendgroup=m, showlegend=(s == "AZ")))
+_ = fig.update_layout(**LAYOUT, barmode="group", yaxis_title="RMSE (pp)",
+                  annotations=[STATE_LABEL], updatemenus=state_buttons(len(models)), legend=dict(orientation="h", x=1, xanchor="right", y=1.0, yanchor="bottom", entrywidth=95))
+_ = fig.update_layout(autosize=True, height=None, width=None)
+fig
+```
+
+### Column {width=50%}
+
+```{python}
+#| title: "Is the difference real? Diebold-Mariano p-values (orange: p < 0.05)"
+# Null hypothesis: the two models are equally accurate. Negative statistic: the first model is better.
+# Rows are state and horizon, columns are the three questions. Cells show the p-value, red means p < 0.05.
+dmt["row"] = dmt.State + ", h = " + dmt.Horizon.astype(str)
+pv = dmt.pivot(index="row", columns="Question", values="p-value")
+pv = pv.reindex([f"{s_}, h = {h}" for s_ in STATES for h in (1, 6, 12)])
+qs = [q for q in ["Does EPU improve the VARX?", "VARX against the ARIMA benchmark", "ARIMA against the mean"] if q in pv.columns]
+z = pv[qs].values
+fig = go.Figure(go.Heatmap(z=np.where(z < 0.05, 0.0, 1.0), x=["EPU adds to VARX?", "VARX vs. ARIMA", "ARIMA vs. mean"][:len(qs)], y=pv.index,
+                           text=np.round(z, 3), texttemplate="%{text}", colorscale=[[0, "#f6a54a"], [1, "#f3f0f8"]],
+                           showscale=False, xgap=2, ygap=2, hovertemplate="%{y}<br>%{x}<br>p = %{text}<extra></extra>"))
+_ = fig.update_layout(**{**LAYOUT, "margin": dict(t=40, l=70, r=10, b=10)}, yaxis=dict(autorange="reversed"), xaxis=dict(side="top"))
+fig
+```
+
+## Row {height=50%}
+
+```{python}
+#| title: "VARX forecast intervals for cumulative REC growth: the bands include zero at every horizon"
+# Bootstrap intervals from the last forecast origin. Wide bands mean REC growth is hard to predict.
+iv = pd.read_csv(OUT + "table26_forecast_intervals.csv")
+fig = go.Figure()
+for s in STATES:
+    d = iv[iv.State == s]
+    x = list(d.Horizon)
+    _ = fig.add_trace(go.Scatter(x=x + x[::-1], y=list(d["Upper 95%"]) + list(d["Lower 95%"][::-1]), fill="toself",
+                             line=dict(width=0), fillcolor="rgba(123,79,201,0.14)", name="95% interval", visible=(s == "AZ"), hoverinfo="skip"))
+    _ = fig.add_trace(go.Scatter(x=x + x[::-1], y=list(d["Upper 80%"]) + list(d["Lower 80%"][::-1]), fill="toself",
+                             line=dict(width=0), fillcolor="rgba(123,79,201,0.32)", name="80% interval", visible=(s == "AZ"), hoverinfo="skip"))
+    _ = fig.add_trace(go.Scatter(x=x, y=d["Point forecast (cum. pp)"], mode="lines+markers", name="Point forecast",
+                             line=dict(color="#5b2fb0"), visible=(s == "AZ")))
+_ = fig.add_hline(y=0, line_color="gray", line_dash="dot")
+_ = fig.update_layout(**LAYOUT, xaxis_title="Months ahead", yaxis_title="Cumulative growth (pp)",
+                  annotations=[STATE_LABEL], updatemenus=state_buttons(3), legend=dict(orientation="h", x=1, xanchor="right", y=1.0, yanchor="bottom", entrywidth=120))
+_ = fig.update_layout(autosize=True, height=None, width=None)
+fig
+```
+
+# Replication
+
+## Row {height=45%}
+
+```{python}
+#| title: "How to rebuild and publish this dashboard"
+display(HTML("""
+<ol>
+<li>Clone the repository and install the libraries listed in <code>README.md</code>.</li>
+<li>Run the scripts in <code>code/</code> in numerical order. They write the tables to <code>output/</code>.</li>
+<li>From <code>dashboard/</code>, run <code>quarto render</code>. The page is written to <code>docs/index.html</code>.</li>
+<li>Create <code>docs/.nojekyll</code> once, then push. In GitHub, Settings, Pages, use branch main and folder /docs.</li>
+</ol>
+<p class="note">The dashboard reads only <code>data/clean/</code> and <code>output/</code>, so it matches the paper.</p>
+"""))
+```
+
+## Row {height=55%}
+
+```{python}
+#| title: "Data sources and limits of this study"
+display(HTML("""
+<ul>
+<li><b>REC</b>: net generation from renewable sources by state (EIA Electric Power Monthly). Rooftop solar is not included.</li>
+<li><b>EPU and CPU</b>: national indices, so they are the same for the four states.</li>
+<li><b>Activity and prices</b>: state coincident index, CPI, and WTI oil price (FRED, EIA).</li>
+<li><b>Regulatory events</b>: ten main RPS laws and rules, plus three robustness events (see Data page).</li>
+<li><b>Limits</b>: no monthly weather controls, few regulatory events, and monthly frequency only. A null result is not proof of no effect.</li>
+</ul>
+"""))
+```

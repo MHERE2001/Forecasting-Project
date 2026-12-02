@@ -1,0 +1,9 @@
+Series,State,N,Adjusted,QLR break,QLR F,QLR p,Breaks found,Break dates,Mean growth by segment
+REC (incl. hydro),AZ,303,STL,2010-03,1.5662,0.2117,0,none,2001-02 to 2026-04: 0.43
+REC (incl. hydro),CA,303,STL,2006-02,1.14,0.2865,0,none,2001-02 to 2026-04: 0.33
+REC (incl. hydro),NM,303,STL,2006-02,0.8957,0.3447,0,none,2001-02 to 2026-04: 1.55
+REC (incl. hydro),TX,303,STL,2008-07,0.5803,0.4468,0,none,2001-02 to 2026-04: 1.42
+REC (excl. hydro),AZ,303,STL,2013-11,0.7625,0.3832,0,none,2001-02 to 2026-04: 2.29
+REC (excl. hydro),CA,303,STL,2012-05,0.9638,0.327,0,none,2001-02 to 2026-04: 0.48
+REC (excl. hydro),NM,271,STL,2015-02,0.3137,0.5759,0,none,2003-10 to 2026-04: 1.41
+REC (excl. hydro),TX,303,STL,2008-07,1.0248,0.3122,0,none,2001-02 to 2026-04: 1.62

@@ -1,0 +1,9 @@
+Series,State,Reason,ZA stat,5% critical value,p-value,Lags,Break date,Reading
+REC (incl. hydro),AZ,slope change in Figures 2-3,-3.624,-5.073,0.747,3,2022-04,Unit root not rejected even with a break
+REC (incl. hydro),CA,slope change in Figures 2-3,-4.903,-5.073,0.082,2,2006-03,Unit root not rejected even with a break
+REC (incl. hydro),NM,ADF and KPSS disagree (Table 3); slope change in Figures 2-3,-5.227,-5.073,0.033,1,2008-06,Unit root rejected: trend-stationary with a break
+REC (incl. hydro),TX,slope change in Figures 2-3,-5.866,-5.073,0.004,7,2007-05,Unit root rejected: trend-stationary with a break
+EPU,US,ADF and KPSS disagree (Table 3),-4.436,-5.073,0.242,5,2007-07,Unit root not rejected even with a break
+CPU,US,ADF and KPSS disagree (Table 3),-5.139,-5.073,0.043,11,2011-12,Unit root rejected: trend-stationary with a break
+GPR,US,ADF and KPSS disagree (Table 3),-3.46,-5.073,0.83,10,2021-11,Unit root not rejected even with a break
+Industrial production,US,ADF and KPSS disagree (Table 3),-3.776,-5.073,0.651,2,2008-03,Unit root not rejected even with a break

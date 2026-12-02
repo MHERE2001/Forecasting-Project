@@ -1,0 +1,8 @@
+accessed_utc,source,detail
+2026-10-02T20:49:39+00:00,EIA API v2 electric-power-operational-data,"states=['TX', 'NM', 'AZ', 'CA']; fuels=['HYC', 'WND', 'SUN', 'GEO', 'BIO', 'DPV']; sector=99; start=2001-01"
+2026-10-02T20:49:43+00:00,EIA API v2 retail-sales,"states=['TX', 'NM', 'AZ', 'CA']; sector=ALL; start=2001-01"
+2026-10-02T20:49:46+00:00,EIA API v2 seriesid,"PET.RWTC.M"
+2026-10-02T20:49:48+00:00,EIA API v2 seriesid,"NG.RNGWHHD.M"
+2026-10-02T20:57:19+00:00,https://www.policyuncertainty.com/media/US_Policy_Uncertainty_Data.xlsx,"epu_raw.xlsx"
+2026-10-02T20:57:21+00:00,https://www.matteoiacoviello.com/gpr_files/data_gpr_export.xls,"gpr_raw.xls"
+2026-10-02T21:04:35+00:00,https://github.com/dkaenzig/Climate-Policy-Uncertainty-Index/raw/refs/heads/main/cpu_2026-05.xlsx,"cpu_raw.xlsx"

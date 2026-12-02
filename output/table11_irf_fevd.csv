@@ -1,0 +1,13 @@
+Spec,State,Peak response of REC to uncertainty (pp),Peak horizon (months),Cumulative 12-month response (pp),Horizons with 95% band excluding zero,"FEVD: uncertainty share of REC, h=1 (%)","FEVD: uncertainty share of REC, h=6 (%)","FEVD: uncertainty share of REC, h=12 (%)","FEVD: own share of REC, h=12 (%)"
+main,AZ,1.5411,0,0.9947,3,4.7721,5.5483,5.5702,93.0774
+main,CA,0.1822,2,0.4114,none,0.0081,0.1068,0.1186,97.4116
+main,NM,-2.1578,0,-2.7759,none,1.7511,1.6728,1.6775,97.809
+main,TX,1.691,3,-0.4026,3,0.0811,2.3051,2.3734,96.0576
+CPU,AZ,0.6648,3,0.4224,none,0.0815,1.032,1.1057,96.6561
+CPU,CA,-0.3912,2,-0.6722,none,0.0532,0.4711,0.5221,96.9236
+CPU,NM,-1.3061,0,0.7728,none,0.6335,0.9874,1.0283,98.3609
+CPU,TX,-0.239,2,-0.269,none,0.0027,0.0313,0.0327,97.9059
+excl_hydro,AZ,1.3955,0,1.7626,none,0.356,0.6405,0.6455,98.1766
+excl_hydro,CA,-0.5648,3,0.1465,none,0.2272,2.0504,2.1544,91.3764
+excl_hydro,NM,-1.9575,0,-1.0134,none,1.5718,1.9919,1.9975,97.3383
+excl_hydro,TX,1.7431,3,-0.2543,none,0.0001,2.397,2.4407,95.6463
