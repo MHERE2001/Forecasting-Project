@@ -315,8 +315,8 @@ for s in STATES:
     _ = fig.add_trace(go.Scatter(x=d.date, y=d.rec_total_kmwh, name=NAMES[s], line=dict(color=COL[s]), visible=(s == "AZ")), row=1, col=1)
     _ = fig.add_trace(go.Scatter(x=d.date, y=g, name=NAMES[s], line=dict(color=COL[s], width=1), visible=(s == "AZ")), row=2, col=1)
 _ = fig.update_layout(**LAYOUT, showlegend=False, annotations=[STATE_LABEL], updatemenus=state_buttons(2))
-_ = fig.update_yaxes(title_text="REC (thousand MWh)", title_font=dict(size=11), row=1, col=1)
-_ = fig.update_yaxes(title_text="Growth (% per month)", title_font=dict(size=11), row=2, col=1)
+_ = fig.update_yaxes(title_text="REC (k MWh)", title_font=dict(size=10), row=1, col=1)
+_ = fig.update_yaxes(title_text="Growth (%)", title_font=dict(size=10), row=2, col=1)
 _ = fig.update_layout(autosize=True, height=None, width=None)
 fig
 ```
@@ -329,8 +329,8 @@ fig = make_subplots(rows=3, cols=1, shared_xaxes=True, vertical_spacing=0.07)
 for r, (c, colr) in enumerate([("epu", "#7b4fc9"), ("cpu", "#e57fa6"), ("wti_real_usd_bbl", "#f28c28")], start=1):
     _ = fig.add_trace(go.Scatter(x=nat.date, y=nat[c], showlegend=False, line=dict(color=colr, width=1.6)), row=r, col=1)
 _ = fig.update_layout(**{**LAYOUT, "margin": dict(t=15, l=60, r=15, b=35)})
-for r_, t_ in enumerate(["EPU index", "CPU index", "WTI (USD/bbl)"], start=1):
-    _ = fig.update_yaxes(title_text=t_, title_font=dict(size=11), row=r_, col=1)
+for r_, t_ in enumerate(["EPU", "CPU", "WTI ($)"], start=1):
+    _ = fig.update_yaxes(title_text=t_, title_font=dict(size=10), row=r_, col=1)
 _ = fig.update_layout(autosize=True, height=None, width=None)
 fig
 ```
@@ -351,7 +351,7 @@ for s in STATES:
     for c, l, k in zip(src, lab, scol):
         _ = fig.add_trace(go.Scatter(x=d.date, y=d[c], stackgroup="one", name=l, line=dict(width=0.5, color=k),
                                  visible=(s == "AZ"), legendgroup=l, showlegend=(s == "AZ")))
-_ = fig.update_layout(**LAYOUT, annotations=[STATE_LABEL], updatemenus=state_buttons(len(src)), legend=dict(orientation="h", x=1, xanchor="right", y=1.0, yanchor="bottom", entrywidth=95))
+_ = fig.update_layout(**{**LAYOUT, "margin": dict(t=48, l=55, r=15, b=95)}, annotations=[STATE_LABEL], updatemenus=state_buttons(len(src)), legend=dict(orientation="h", x=0.5, xanchor="center", y=-0.32, yanchor="top", entrywidth=110))
 _ = fig.update_layout(autosize=True, height=None, width=None)
 fig
 ```
@@ -499,8 +499,8 @@ for s in STATES:
         dm_ = d[d.Model == m]
         _ = fig.add_trace(go.Bar(x=dm_.Horizon.astype(str) + " month(s)", y=dm_.RMSE, name=m, marker_color=MODELCOL[m],
                              visible=(s == "AZ"), legendgroup=m, showlegend=(s == "AZ")))
-_ = fig.update_layout(**LAYOUT, barmode="group", yaxis_title="RMSE (pp)",
-                  annotations=[STATE_LABEL], updatemenus=state_buttons(len(models)), legend=dict(orientation="h", x=1, xanchor="right", y=1.0, yanchor="bottom", entrywidth=95))
+_ = fig.update_layout(**{**LAYOUT, "margin": dict(t=48, l=55, r=15, b=80)}, barmode="group", yaxis_title="RMSE (pp)",
+                  annotations=[STATE_LABEL], updatemenus=state_buttons(len(models)), legend=dict(orientation="h", x=0.5, xanchor="center", y=-0.2, yanchor="top", entrywidth=110))
 _ = fig.update_layout(autosize=True, height=None, width=None)
 fig
 ```
@@ -517,7 +517,7 @@ pv = pv.reindex([f"{s_}, h = {h}" for s_ in STATES for h in (1, 6, 12)])
 qs = [q for q in ["Does EPU improve the VARX?", "VARX against the ARIMA benchmark", "ARIMA against the mean"] if q in pv.columns]
 z = pv[qs].values
 fig = go.Figure(go.Heatmap(z=np.where(z < 0.05, 0.0, 1.0), x=["EPU adds to VARX?", "VARX vs. ARIMA", "ARIMA vs. mean"][:len(qs)], y=pv.index,
-                           text=np.round(z, 3), texttemplate="%{text}", colorscale=[[0, "#f6a54a"], [1, "#f3f0f8"]],
+                           text=np.where(z < 0.001, "<0.001", np.char.mod("%.3f", z)), texttemplate="%{text}", colorscale=[[0, "#f6a54a"], [1, "#f3f0f8"]],
                            showscale=False, xgap=2, ygap=2, hovertemplate="%{y}<br>%{x}<br>p = %{text}<extra></extra>"))
 _ = fig.update_layout(**{**LAYOUT, "margin": dict(t=40, l=70, r=10, b=10)}, yaxis=dict(autorange="reversed"), xaxis=dict(side="top"))
 fig
