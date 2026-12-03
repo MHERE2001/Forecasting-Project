@@ -36,6 +36,7 @@ by cell using the '# %%' markers), or top to bottom as a single script.
 # ============================================================================
 
 import os
+from pathlib import Path
 import time
 import warnings
 
@@ -58,7 +59,7 @@ tab10 = plt.get_cmap("tab10")
 
 CONFIG = {
     # EDIT: where the project folder lives on your machine.
-    "project_folder": r"C:\Users\meche\Documents\Python_Project",
+    "project_folder": str(Path(__file__).resolve().parent.parent),
     "national_file": os.path.join("data", "clean", "national_monthly.csv"),
     "state_file": os.path.join("data", "clean", "state_monthly.csv"),
     "figure_folder": os.path.join("output", "figures"),

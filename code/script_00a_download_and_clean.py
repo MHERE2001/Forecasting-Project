@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-01_download_and_clean.py
+script_00a_download_and_clean.py
 Data memo pipeline, step 1: download raw series, save them unmodified in data/raw/,
 then build cleaned monthly files in data/clean/.
 
 Folder layout expected (this file lives in code/):
-    <project>/code/01_download_and_clean.py
+    <project>/code/script_00a_download_and_clean.py
     <project>/data/raw/     <- files exactly as downloaded
     <project>/data/clean/   <- cleaned monthly datasets
 
@@ -17,10 +17,10 @@ Setup (once):
     Never write the key inside this file or commit it to GitHub.
 
 Usage:
-    python code/01_download_and_clean.py --list-fuels   # STEP 0a: list EIA fuel-type codes
-    python code/01_download_and_clean.py --check-fuels  # STEP 0b: compare codes to avoid double counting
-    python code/01_download_and_clean.py                # download + clean
-    python code/01_download_and_clean.py --skip-download  # re-clean from existing raw files
+    python code/script_00a_download_and_clean.py --list-fuels   # STEP 0a: list EIA fuel-type codes
+    python code/script_00a_download_and_clean.py --check-fuels  # STEP 0b: compare codes to avoid double counting
+    python code/script_00a_download_and_clean.py                # download + clean
+    python code/script_00a_download_and_clean.py --skip-download  # re-clean from existing raw files
 
 IMPORTANT: written without live access to the EIA API. Verify the items marked VERIFY.
 """

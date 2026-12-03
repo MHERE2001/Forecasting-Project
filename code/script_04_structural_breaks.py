@@ -31,6 +31,7 @@ or top to bottom as one script.
 # %% Setup
 
 import os
+from pathlib import Path
 import io
 import time
 import contextlib
@@ -55,7 +56,7 @@ script_start = time.time()
 
 CONFIG = {
     # EDIT: where the project folder lives on your machine.
-    "project_folder": r"C:\Users\meche\Documents\Python_Project",
+    "project_folder": str(Path(__file__).resolve().parent.parent),
     "national_file": os.path.join("data", "clean", "national_monthly.csv"),
     "state_file": os.path.join("data", "clean", "state_monthly.csv"),
     "events_file": os.path.join("data", "clean", "regulatory_events.csv"),

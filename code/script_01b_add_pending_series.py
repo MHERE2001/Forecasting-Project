@@ -28,6 +28,7 @@ by cell using the '# %%' markers), or top to bottom as a single script.
 
 # %%
 import os
+from pathlib import Path
 import shutil
 
 import pandas as pd
@@ -37,7 +38,7 @@ import pandas as pd
 
 CONFIG = {
     # EDIT: where the project folder lives on your machine.
-    "project_folder": r"C:\Users\meche\Documents\Python_Project",
+    "project_folder": str(Path(__file__).resolve().parent.parent),
     "state_file": os.path.join("data", "clean", "state_monthly.csv"),
     "national_file": os.path.join("data", "clean", "national_monthly.csv"),
     "output_folder": "output",

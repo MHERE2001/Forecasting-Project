@@ -14,8 +14,6 @@ f-string output, and a closing summary.
 
 Run this script section by section (recommended: in Positron, run cell
 by cell using the '# %%' markers), or top to bottom as a single script.
-Inputs:  data/clean/national_monthly.csv, data/clean/state_monthly.csv
-Outputs: output/table2_summary_stats.csv, output/table3_unit_root_tests.csv
 """
 
 # %%
@@ -31,6 +29,7 @@ Outputs: output/table2_summary_stats.csv, output/table3_unit_root_tests.csv
 # ============================================================================
 
 import os
+from pathlib import Path
 import time
 import warnings
 
@@ -50,7 +49,7 @@ script_start = time.time()
 
 CONFIG = {
     # EDIT: where the project folder lives on your machine.
-    "project_folder": r"C:\Users\meche\Documents\Python_Project",
+    "project_folder": str(Path(__file__).resolve().parent.parent),
 
     # EDIT: the two clean tables.
     "national_file": os.path.join("data", "clean", "national_monthly.csv"),
@@ -64,6 +63,9 @@ CONFIG = {
     "national_vars": {
         "WTI": "wti_usd_bbl",
         "Henry Hub": "henry_hub_usd_mmbtu",
+        "WTI (real)": "wti_real_usd_bbl",
+        "Henry Hub (real)": "henry_hub_real_usd_mmbtu",
+        "Industrial production": "industrial_production",
         "EPU": "epu",
         "CPU": "cpu",
         "GPR": "gpr",
@@ -84,6 +86,22 @@ CONFIG = {
 
     "seasonal_period": 12,
     "output_folder": "output",
+
+    # If True, the script keeps going when a core series (national or
+    # state variable) has no data at all. Leave False so that an
+    # unfinished download stops the script instead of producing empty rows.
+    "allow_empty_core": False,
+
+    # EIA publishes no row for a fuel that a state does not generate, so a
+    # blank component month is set to zero (rec_total already treats it
+    # as zero: its gap with the component sum is 0.000). Core series are
+    # never filled.
+    "fill_missing_components_with_zero": True,
+
+    # Series with months of zero generation are tested after their last
+    # zero month (the sample start is reported in Table 3).
+    "trim_leading_zeros": ["REC (excl. hydro)"],
+    "min_trimmed_obs": 120,
 }
 
 os.chdir(CONFIG["project_folder"])
@@ -134,10 +152,14 @@ def run_unit_root_tests(x, regression):
     kpss_double = kpss(x, regression=regression,
                        nlags=min(kpss_lags * 2, len(x) - 1))[0]
 
+    crit = kpss_crit["5%"]
+    kpss_robust = len({kpss_stat > crit, kpss_half > crit, kpss_double > crit}) == 1
+
     return {
         "ADF stat": adf_stat, "ADF lags": adf_lags, "ADF cv 5%": adf_crit["5%"],
         "KPSS auto": kpss_stat, "KPSS x0.5": kpss_half, "KPSS x2": kpss_double,
         "KPSS cv 5%": kpss_crit["5%"],
+        "KPSS bandwidth-robust": "yes" if kpss_robust else "NO",
         "Joint reading": joint_conclusion(adf_stat < adf_crit["5%"],
                                           kpss_stat > kpss_crit["5%"]),
     }
@@ -174,6 +196,19 @@ for state in states:
     table.index.freq = "MS"
     state_tables[state] = table
 
+if CONFIG["fill_missing_components_with_zero"]:
+    comp_cols = list(CONFIG["component_vars"].values())
+    print(f"\n{'-'*60}")
+    print("Blank component months set to zero (no generation reported)")
+    print(f"{'-'*60}")
+    for state in states:
+        blanks = state_tables[state][comp_cols].isna().sum()
+        blanks = blanks[blanks > 0]
+        state_tables[state][comp_cols] = state_tables[state][comp_cols].fillna(0)
+        listing = ", ".join(f"{c}: {n}" for c, n in blanks.items()) or "none"
+        print(f"{state:<6}{listing}")
+    print(f"{'-'*60}")
+
 expected = len(pd.date_range(start, end, freq="MS"))
 print(f"\n{'='*58}")
 print(f"{'Expected months:':<24}{expected:>10}")
@@ -186,30 +221,31 @@ print(f"{'='*58}")
 
 # %% 2. Which REC Column Is the Memo's REC?
 #
-# The state table has two REC totals (rec_thousand_mwh, rec_total_kmwh)
-# and an estimate of small-scale solar. The memo defines REC as hydro +
-# wind + utility-scale solar + geothermal + biomass. This section checks
-# which column matches that definition.
+# The state table has two REC totals. The memo defines REC as hydro +
+# wind + utility-scale solar + geothermal + biomass. This section
+# confirms the column choice made in CONFIG:
+#   rec_total_kmwh     = the memo's REC (equals the sum of the five sources)
+#   rec_nonhydro_kmwh  = REC excluding hydro (robustness series)
+#   rec_thousand_mwh   = identical to rec_nonhydro_kmwh; NOT used
 
 components = ["hydro_kmwh", "wind_kmwh", "solar_utility_kmwh",
               "geothermal_kmwh", "biomass_kmwh"]
 nonhydro = [c for c in components if c != "hydro_kmwh"]
 
-print(f"\n{'-'*72}")
+print(f"\n{'-'*76}")
 print("Largest absolute gap between columns (thousand MWh), by state")
-print(f"{'-'*72}")
-print(f"{'State':<8}{'rec_thousand - sum':>20}{'rec_total - sum':>18}"
-      f"{'nonhydro - sum':>18}")
+print(f"{'-'*76}")
+print(f"{'State':<8}{'rec_total - sum':>18}{'nonhydro - sum':>18}"
+      f"{'rec_thousand - nonhydro':>26}")
 for state in states:
     t = state_tables[state]
-    gap_thousand = (t["rec_thousand_mwh"] - t[components].sum(axis=1)).abs().max()
     gap_total = (t["rec_total_kmwh"] - t[components].sum(axis=1)).abs().max()
     gap_nonhydro = (t["rec_nonhydro_kmwh"] - t[nonhydro].sum(axis=1)).abs().max()
-    print(f"{state:<8}{gap_thousand:>20.3f}{gap_total:>18.3f}{gap_nonhydro:>18.3f}")
-print(f"{'-'*72}")
-print("A gap near 0 means that column equals the sum of the memo's components.")
-print("If rec_total differs from rec_thousand by about solar_small_est_kmwh,")
-print("rec_total includes small-scale solar and is NOT the memo's REC.")
+    gap_duplicate = (t["rec_thousand_mwh"] - t["rec_nonhydro_kmwh"]).abs().max()
+    print(f"{state:<8}{gap_total:>18.3f}{gap_nonhydro:>18.3f}{gap_duplicate:>26.3f}")
+print(f"{'-'*76}")
+print("All three gaps should be 0.000: rec_total and rec_nonhydro match the")
+print("sum of their components, and rec_thousand_mwh duplicates rec_nonhydro.")
 
 
 # %% 3. Which Series Can Be Logged?
@@ -237,19 +273,37 @@ except KeyError as error:
     print("Edit the column names in CONFIG to match your CSV files.")
     raise
 
-print(f"\n{'-'*64}")
-print("Series with zero or negative values (cannot be logged)")
-print(f"{'-'*64}")
-non_positive = []
-for group, label, state, s in items:
-    n_bad = int((s <= 0).sum())
-    if n_bad > 0:
-        non_positive.append((label, state))
-        print(f"{label:<22}{state:<6}{n_bad:>4} months, "
-              f"{s[s <= 0].index.min():%Y-%m} to {s[s <= 0].index.max():%Y-%m}")
-if not non_positive:
-    print("None: every series is strictly positive.")
-print(f"{'-'*64}")
+print(f"\n{'-'*72}")
+print("Series with missing, zero, or negative values (cannot be logged)")
+print(f"{'-'*72}")
+empty_core, empty_components, not_loggable = [], [], {}
+core_labels = set(CONFIG["national_vars"]) | set(CONFIG["state_vars"])
+for group, label, state, s_ in items:
+    n_obs, n_nan = int(s_.notna().sum()), int(s_.isna().sum())
+    n_bad = int((s_ <= 0).sum())
+    if n_obs == 0:
+        (empty_core if label in core_labels else empty_components).append((label, state))
+        not_loggable[(label, state)] = "no data at all"
+        print(f"{label:<22}{state:<6}NO DATA (all {n_nan} months missing)")
+    elif n_nan > 0 or n_bad > 0:
+        reason = []
+        if n_nan > 0:
+            reason.append(f"{n_nan} missing")
+        if n_bad > 0:
+            reason.append(f"{n_bad} zero/negative")
+        not_loggable[(label, state)] = ", ".join(reason)
+        print(f"{label:<22}{state:<6}{', '.join(reason)}")
+if not not_loggable:
+    print("None: every series is complete and strictly positive.")
+print(f"{'-'*72}")
+
+if empty_core and not CONFIG["allow_empty_core"]:
+    names = ", ".join(sorted({label for label, _ in empty_core}))
+    raise ValueError(
+        f"Core series with no data: {names}. Finish downloading or merging "
+        "these variables into the clean tables before running the rest of "
+        "the script (or set CONFIG['allow_empty_core'] = True to override)."
+    )
 
 
 # %% 4. Table 2: Summary Statistics, All Variables
@@ -257,6 +311,8 @@ print(f"{'-'*64}")
 rows = []
 for group, label, state, s in items:
     s = s.dropna()
+    if len(s) == 0:
+        continue  # nothing to summarize; listed in Section 3
     rows.append({"Group": group, "Variable": label, "State": state, "N": len(s),
                  "Mean": s.mean(), "Median": s.median(),
                  "Std. dev.": s.std(), "Min": s.min(), "Max": s.max()})
@@ -278,8 +334,17 @@ test_start = time.time()
 rows = []
 skipped = []
 for group, label, state, s in items:
-    if (s <= 0).any():
-        skipped.append((label, state))
+    if (label, state) in not_loggable and label in CONFIG["trim_leading_zeros"]:
+        zero_months = s[s <= 0]
+        trimmed = s[s.index > zero_months.index.max()]
+        if (trimmed > 0).all() and len(trimmed) >= CONFIG["min_trimmed_obs"]:
+            print(f"{label} {state}: tested from {trimmed.index.min():%Y-%m} "
+                  f"({len(trimmed)} months), after the last zero month "
+                  f"({zero_months.index.max():%Y-%m})")
+            s = trimmed
+            del not_loggable[(label, state)]
+    if (label, state) in not_loggable:
+        skipped.append((label, state, not_loggable[(label, state)]))
         continue
     y = np.log(s)
     y_sa = seasonally_adjust(y, CONFIG["seasonal_period"])
@@ -293,7 +358,8 @@ for group, label, state, s in items:
     ]
     for transformation, spec, x in versions:
         base = {"Variable": label, "State": state,
-                "Transformation": transformation, "Spec": spec}
+                "Transformation": transformation, "Spec": spec,
+                "Sample start": f"{s.index.min():%Y-%m}"}
         if np.isclose(x.dropna().std(), 0):
             rows.append({**base, "Joint reading": "Constant series: not tested"})
             continue
@@ -301,6 +367,25 @@ for group, label, state, s in items:
             rows.append({**base, **run_unit_root_tests(x, spec)})
         except Exception as error:
             rows.append({**base, "Joint reading": f"Test failed: {error}"})
+
+# Component shares of total REC (levels, not logs: shares can be zero).
+rec_total_col = CONFIG["state_vars"]["REC (incl. hydro)"]
+for state in states:
+    table = state_tables[state]
+    for label, column in CONFIG["component_vars"].items():
+        share = table[column] / table[rec_total_col]
+        for transformation, spec, x in [("share level", "ct", share),
+                                        ("share first difference", "c", share.diff())]:
+            base = {"Variable": f"Share of {label}", "State": state,
+                    "Transformation": transformation, "Spec": spec,
+                    "Sample start": f"{share.index.min():%Y-%m}"}
+            if np.isclose(x.dropna().std(), 0):
+                rows.append({**base, "Joint reading": "Not generated: constant series"})
+                continue
+            try:
+                rows.append({**base, **run_unit_root_tests(x, spec)})
+            except Exception as error:
+                rows.append({**base, "Joint reading": f"Test failed: {error}"})
 test_elapsed = time.time() - test_start
 
 table3 = pd.DataFrame(rows)
@@ -308,7 +393,9 @@ table3.round(3).to_csv(os.path.join(CONFIG["output_folder"],
                                     "table3_unit_root_tests.csv"), index=False)
 print(table3.round(3).to_string(index=False))
 print(f"\nUnit root battery took {test_elapsed:.1f} seconds.")
-print(f"Skipped (not strictly positive): {skipped if skipped else 'none'}")
+print(f"\nSkipped (cannot be logged): {len(skipped)}")
+for label, state, reason in skipped:
+    print(f"  {label:<22}{state:<6}{reason}")
 
 # Discussion: For log levels, which series show "Unit root (both agree)"
 # and which show "Contradictory"? The contradictory ones are the ones
@@ -333,9 +420,3 @@ print("  1. Save this script")
 print("  2. git add . / git commit -m \"Script 02: descriptives and unit roots\" / git push")
 print("  3. Update README.md if you added new files or changed structure")
 print("=" * 65)
-
-# %% Script Complete -- test
-
-for state in states:
-    t = state_tables[state]
-    print(state, (t["rec_thousand_mwh"] - t["rec_nonhydro_kmwh"]).abs().max())

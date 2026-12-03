@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-02_summary_stats_figure.py  (simple data-memo version)
+script_00b_summary_stats_figure.py  (simple data-memo version)
 Reads data/clean/state_monthly.csv (from step 1) and writes to output/:
   table1_rec_summary.csv        summary statistics of the main REC series, by state
   table1b_rec_nonhydro.csv      same statistics for non-hydro renewables (robustness)
   figure1_rec_raw.png           raw monthly series by state
 Run from the project folder, in the Terminal:
-    python code/02_summary_stats_figure.py
+    python code/script_00b_summary_stats_figure.py
 Settings you may change are in the block just below.
 """
 from pathlib import Path

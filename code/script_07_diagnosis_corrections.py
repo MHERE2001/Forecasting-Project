@@ -42,14 +42,15 @@ or top to bottom as one script.
 # %% Setup
 
 import os
+from pathlib import Path
 import sys
 import time
 import warnings
 
-# EDIT: same folder as CONFIG["project_folder"] below. This lets Python find
-# functions.py (in code/ or in the project folder) even when Positron is
-# running from a different working folder.
-PROJECT_FOLDER = r"C:\Users\meche\Documents\Python_Project"
+# The project folder is found automatically from the location of this file
+# (code/ sits one level below it), so nothing needs to be edited. This also
+# lets Python find functions.py.
+PROJECT_FOLDER = str(Path(__file__).resolve().parent.parent)
 for folder in (os.path.join(PROJECT_FOLDER, "code"), PROJECT_FOLDER):
     if folder not in sys.path:
         sys.path.insert(0, folder)
