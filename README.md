@@ -12,7 +12,7 @@ For each state, the project estimates a vector autoregression with exogenous reg
 
 ## 2. Data sources
 
-All series are monthly. The sample runs from January 2001 to April 2026. The original files are saved unmodified in `data/raw/`. A log with the date of each download is in `data/raw/_access_log.csv`.
+All series are monthly. The sample runs from January 2001 to April 2026. The original files are saved unmodified in `data/raw/`. A log with the date of each download is in `data/raw/_access_log.csv`. The FRED series (state coincident indexes, CPI, and industrial production) are downloaded by Step 1 and added directly to `data/clean/`; the dates of these downloads are in `output/fred_access_log.csv`.
 
 | Series | Source | How to access |
 |---|---|---|
@@ -48,7 +48,7 @@ The results were produced with **Python 3.14.6** (Anaconda) and the following li
 | nbformat | 5.10.4 |
 | nbclient | 0.11.0 |
 
-The dashboard also needs [Quarto](https://quarto.org/) (version 1.10.18 was used).
+**Quarto** (version 1.10.18) is needed only to render the dashboard, not to run the Python scripts. It is not a Python library, so `pip` does not install it. Download and install it separately from https://quarto.org/docs/get-started/. To check the installation, run `quarto --version` in a terminal.
 
 To install the libraries:
 
@@ -84,14 +84,37 @@ pip install -r requirements.txt
 
 Steps 2 to 9 take about two minutes in total. If you run Step 0a, it rebuilds `data/clean/state_monthly.csv` without the coincident index and the real price, so you must then run Step 1 before Step 2.
 
-**Dashboard.** After Step 9, render the dashboard from its own folder:
+**Where the results are saved.** Every script writes its results inside the repository, with the paths below (relative to the main folder):
+
+| What | Where it is saved |
+|---|---|
+| Tables (csv) and model summaries (txt) | `output/` |
+| Figures (png) | `output/figures/` |
+| Clean data and intermediate data | `data/clean/` |
+| Raw downloads and the download log | `data/raw/` |
+| Rendered dashboard | `docs/index.html` (with its support files in `docs/index_files/`) |
+
+**Dashboard (optional).** The published dashboard is already in `docs/`, so this step is only needed to rebuild it. It requires Quarto (see Section 3) and the Python libraries installed above. After Step 9, run the following two commands one after the other, pressing Enter after each one.
+
+First, move into the dashboard folder:
 
 ```
 cd dashboard
+```
+
+Then, render the dashboard:
+
+```
 quarto render
 ```
 
-Quarto writes the site to `docs/`, and GitHub Pages publishes it at the address at the top of this file. To preview it locally, use `quarto preview` instead.
+When the command finishes, the dashboard has been created at this path (inside the main folder of the repository):
+
+```
+docs/index.html
+```
+
+To see the reproduced dashboard, open that file in a web browser (for example, double-click it). The source of the dashboard is `dashboard/index.qmd`, and the setting `output-dir: ../docs` in `dashboard/_quarto.yml` is what sends the result to `docs/`. GitHub Pages publishes the same file online at the address at the top of this file. To preview it locally, run `quarto preview` instead of `quarto render`. If Quarto does not find Python or the libraries, tell it which Python to use before rendering: `$env:QUARTO_PYTHON = "path\to\python.exe"` (Windows PowerShell) or `export QUARTO_PYTHON=/path/to/python` (Mac and Linux).
 
 ### Which file produces each table and figure of the paper
 
