@@ -60,7 +60,7 @@ pip install pandas==3.0.3 numpy==2.4.6 scipy==1.18.0 statsmodels==0.14.6 arch==8
 
 **Before you start:** open a terminal in the main folder of the repository. Every script finds the project folder by itself, so no path needs to be edited. Run the scripts in the order below. Each script reads files created by the earlier ones.
 
-The folders `data/raw/` and `data/clean/` already contain the files used in the paper. For that reason, **you can skip Step 0** and start at Step 1.
+The folders data/raw/ and data/clean/ already contain the files used in the paper. For that reason, you can skip Steps 0a and 1 and start at Step 0b (or directly at Step 2).
 
 | Step | Command | What it does | Main outputs |
 |---|---|---|---|
