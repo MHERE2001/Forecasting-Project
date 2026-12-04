@@ -12,6 +12,9 @@ question, and each answer feeds a decision made in a later script:
   Figures 8-9   What do the controls and the shocks look like?
   Figure 10     How does the mix of renewable sources change? (composition question)
 
+Inputs:  data/clean/national_monthly.csv and data/clean/state_monthly.csv.
+Outputs: output/table4_seasonality_screen.csv and output/figures/fig01 to fig10.
+
 Also builds Table 4, a seasonality screen for every series, with a
 decision rule that is printed next to each result.
 

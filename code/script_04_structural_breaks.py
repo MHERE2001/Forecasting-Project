@@ -21,6 +21,12 @@ What runs, and why (nothing is run "just in case"):
      Table 3 reads "Contradictory" for the log level, or Figures 2-3
      show a slope change (REC, by state).
 
+Inputs:  data/clean/national_monthly.csv, state_monthly.csv and regulatory_events.csv,
+         output/table3_unit_root_tests.csv and output/table4_seasonality_screen.csv.
+Outputs: output/table6_structural_breaks.csv, table7_chow_events.csv,
+         table8_zivot_andrews.csv, data/clean/break_dates.csv and
+         output/figures/fig12_growth_breaks.png.
+
 Needs script_02 (Table 3), script_03 (Table 4) and script_01c
 (data/clean/regulatory_events.csv) to have been run.
 

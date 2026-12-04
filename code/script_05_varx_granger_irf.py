@@ -25,6 +25,11 @@ Three specifications run for every state:
 The Johansen test (Lab 5) runs on the four I(1) series in log levels as
 a check: rank 0 supports the VAR in differences used here.
 
+Inputs:  data/clean/national_monthly.csv, state_monthly.csv, regulatory_dummies.csv,
+         output/table3, table4 and table5.
+Outputs: output/table9_granger.csv, table10_var_diagnostics.csv, table11_irf_fevd.csv,
+         table12_johansen.csv, var_summary_*.txt and output/figures/fig13, fig14.
+
 Needs scripts 01b, 01c, 02, 03 to have been run.
 
 Run this script section by section in Positron (the '# %%' markers),

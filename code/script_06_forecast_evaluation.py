@@ -31,6 +31,11 @@ models are compared in pairs with the Diebold-Mariano test (squared-error
 loss, Newey-West variance with h-1 lags, Harvey-Leybourne-Newbold
 correction).
 
+Inputs:  the same files as script 05.
+Outputs: output/table13_forecast_accuracy.csv, table14_diebold_mariano.csv and
+         output/figures/fig15_forecast_rmse.png (the previous versions are kept with
+         the suffix _fullsample_stl).
+
 Needs scripts 01c, 02 and 03 to have been run (the same inputs as script 05).
 
 Run this script section by section in Positron (the '# %%' markers),
@@ -229,6 +234,7 @@ def build_system(state, end=None):
     forecaster would have had at that time.
     """
     def adjusted(label, scope):
+        """Return the series for `label` and `scope`, seasonally adjusted with data only up to the forecast origin."""
         stop = end if end is not None else raw_logs[(label, scope)].index[-1]
         return adjusted_upto((label, scope), stop)[0]
 
@@ -504,6 +510,7 @@ if os.path.exists(old13):
                              values="RMSE change (%)")[MODELS].round(1).to_string())
 
     def best_model(table):
+        """Return the model with the lowest RMSE for each state and horizon."""
         pick = table.loc[table.groupby(["State", "Horizon"])["RMSE"].idxmin()]
         return pick.set_index(["State", "Horizon"])["Model"]
 

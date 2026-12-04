@@ -410,6 +410,7 @@ for state in states:
     bic_grids[state] = bic - bic.min().min()
 
     def best(grid):
+        """Return the (p, q) pair with the lowest value in the BIC or AIC grid."""
         p_best, q_best = np.unravel_index(np.argmin(grid.values), grid.shape)
         return list(p_values)[p_best], list(q_values)[q_best]
 

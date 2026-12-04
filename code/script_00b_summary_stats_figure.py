@@ -30,6 +30,7 @@ states = [s for s in NAMES if s in df["state"].unique()]
 
 
 def summary(col):
+    """Return observations, mean, median, standard deviation, minimum, maximum, and first and last month of column `col`, for each state."""
     rows = {}
     for s in states:
         x = df.loc[df["state"] == s, ["date", col]].dropna()

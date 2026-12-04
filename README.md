@@ -76,7 +76,7 @@ The folders `data/raw/` and `data/clean/` already contain the files used in the 
 | 8 | `python code/script_07_diagnosis_corrections.py` | Residual diagnosis and corrections (lag robustness, ADL check, Newey-West tests, ordering) | `output/table15` to `table20`, `output/figures/fig16` to `fig18` |
 | 9 | `python code/script_08_final_models.py` | Final models: VARX at 5 lags, VECM, GARCH, and forecast intervals | `output/table21` to `table28`, `output/figures/fig19` to `fig21` |
 
-Steps 3 to 9 take about two minutes in total. Step 1 is already applied to the `data/clean/state_monthly.csv` in the repository, so it can be skipped.
+Steps 3 to 9 take about two minutes in total. The `data/clean/` files in the repository already include the results of Steps 0a and 1, so both can be skipped. If you do run Step 0a, it rebuilds `data/clean/state_monthly.csv` without the coincident index and the real price, so you must then run Step 1 (and Step 2) before the other steps.
 
 **Dashboard.** After Step 9, render the dashboard from its own folder:
 

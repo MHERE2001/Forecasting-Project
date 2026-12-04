@@ -9,9 +9,9 @@ format:
     include-after-body: menu-fix.html
     nav-buttons:
       - icon: github
-        href: https://github.com/mhere2001/REPO-NAME
+        href: https://github.com/mhere2001/Forecasting-Project
       - icon: file-earmark-text
-        href: https://github.com/mhere2001/REPO-NAME/blob/main/paper/paper.pdf
+        href: https://github.com/mhere2001/Forecasting-Project/blob/main/paper/paper.pdf
 jupyter: python3
 execute:
   echo: false

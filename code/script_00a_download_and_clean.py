@@ -9,6 +9,11 @@ Folder layout expected (this file lives in code/):
     <project>/data/raw/     <- files exactly as downloaded
     <project>/data/clean/   <- cleaned monthly datasets
 
+Inputs:  EIA API (needs the EIA_API_KEY variable), FRED, EPU, CPU and GPR files; with
+         --skip-download, the files already in data/raw/.
+Outputs: data/raw/* (unmodified downloads and _access_log.csv),
+         data/clean/state_monthly.csv and data/clean/national_monthly.csv.
+
 Setup (once):
     pip install requests pandas openpyxl xlrd
     Get a free key at https://www.eia.gov/opendata/ and set it as an environment variable:
@@ -59,6 +64,7 @@ GPR_URL = "https://www.matteoiacoviello.com/gpr_files/data_gpr_export.xls"      
 
 
 def log_access(source, detail):
+    """Append one row (UTC time, source, detail) to data/raw/_access_log.csv to record each download."""
     f = RAW / "_access_log.csv"
     new = not f.exists()
     with open(f, "a", encoding="utf-8") as fh:
@@ -68,11 +74,13 @@ def log_access(source, detail):
 
 
 def month_start(s):
+    """Convert date-like values to the first day of their month."""
     return pd.to_datetime(s).dt.to_period("M").dt.to_timestamp()
 
 
 # ------------------------------------------------------------------ EIA download
 def eia_rows(route, params, key):
+    """Download every page of one EIA API v2 route (5,000 rows per request) and return all rows as a list of dicts."""
     rows, offset = [], 0
     while True:
         p = dict(params, api_key=key, offset=offset, length=5000)
@@ -86,10 +94,12 @@ def eia_rows(route, params, key):
 
 
 def save_json(rows, name):
+    """Save EIA rows, unmodified, as a JSON file in data/raw/."""
     (RAW / name).write_text(json.dumps(rows), encoding="utf-8")
 
 
 def list_fuels(key):
+    """Print the EIA fuel-type codes and names (STEP 0a), to choose which codes to download."""
     r = requests.get(f"{EIA}/electricity/electric-power-operational-data/facet/fueltypeid",
                      params={"api_key": key}, timeout=60)
     r.raise_for_status()
@@ -121,6 +131,7 @@ def check_fuels(key):
 
 
 def download_eia(key):
+    """Download generation, retail price, WTI and Henry Hub from the EIA API into data/raw/ and log each access."""
     base = {"frequency": "monthly", "start": START,
             "sort[0][column]": "period", "sort[0][direction]": "asc"}
     # 1. Renewable net generation by state and fuel (thousand MWh), all sectors
@@ -141,6 +152,7 @@ def download_eia(key):
 
 
 def fetch_file(url, fname, tries=2, timeout=45):
+    """Download one file from a URL into data/raw/, trying up to `tries` times; print a warning if it fails."""
     for k in range(tries):
         try:
             r = requests.get(url, timeout=timeout, headers={"User-Agent": "Mozilla/5.0"})
@@ -154,6 +166,7 @@ def fetch_file(url, fname, tries=2, timeout=45):
 
 
 def download_other(only=None):
+    """Download the FRED, EPU, CPU and GPR files into data/raw/ (all of them, or only those listed in `only`)."""
     todo = only or ["fred", "epu", "cpu", "gpr"]
     if "fred" in todo:
         for sid in ["CPIAUCSL"] + list(FRED_COINCIDENT.values()):
@@ -168,6 +181,7 @@ def download_other(only=None):
 
 # ------------------------------------------------------------------ cleaning
 def clean_state_eia(fname, value_col, out_col, id_col):
+    """Read a raw EIA JSON file of state data and return one monthly value per state, named out_col."""
     df = pd.DataFrame(json.loads((RAW / fname).read_text(encoding="utf-8")))
     df[value_col] = pd.to_numeric(df[value_col], errors="coerce")
     df["date"] = month_start(df["period"])
@@ -176,6 +190,7 @@ def clean_state_eia(fname, value_col, out_col, id_col):
 
 
 def clean_generation():
+    """Build monthly generation by state and fuel from the raw EIA file, and compute REC with and without hydro."""
     df = pd.DataFrame(json.loads((RAW / "eia_generation_raw.json").read_text(encoding="utf-8")))
     df["generation"] = pd.to_numeric(df["generation"], errors="coerce")
     df["date"] = month_start(df["period"])
@@ -190,6 +205,7 @@ def clean_generation():
 
 
 def clean_eia_series(fname, out_col):
+    """Read a raw EIA national series (WTI or Henry Hub) and return its date and value columns."""
     df = pd.DataFrame(json.loads((RAW / fname).read_text(encoding="utf-8")))
     df["date"] = month_start(df["period"])
     df[out_col] = pd.to_numeric(df["value"], errors="coerce")
@@ -197,6 +213,7 @@ def clean_eia_series(fname, out_col):
 
 
 def clean_fred(sid, out_col):
+    """Read a raw FRED csv and return a monthly date column and one value column named out_col."""
     df = pd.read_csv(RAW / f"fred_{sid}.csv")
     df.columns = ["date", out_col]
     df["date"] = month_start(df["date"])
@@ -205,6 +222,7 @@ def clean_fred(sid, out_col):
 
 
 def clean_index_file(fname, out_col, hints, date_cols=("Year", "Month"), sheet=0):
+    """Read an Excel index file (EPU, CPU or GPR), find the column that matches `hints`, and return monthly dates and values (None if the file or column is missing)."""
     path = RAW / fname
     if not path.exists():
         print(f"[WARN] {fname} missing; skipping {out_col}")
@@ -231,6 +249,7 @@ def clean_index_file(fname, out_col, hints, date_cols=("Year", "Month"), sheet=0
 
 
 def build():
+    """Create data/clean/state_monthly.csv and data/clean/national_monthly.csv from the raw files."""
     rec = clean_generation()
     price = clean_state_eia("eia_retail_price_raw.json", "price", "retail_price_cents_kwh", "stateid")
     state = rec.merge(price, on=["state", "date"], how="left")

@@ -212,6 +212,7 @@ def detect_multiple_breaks(series, min_size=12, trim=0.15, alpha=0.0005):
     breaks = []
 
     def recurse(start, end):
+        """Test one segment for a break with the QLR test; if one is significant, record it and search both sides of it in the same way."""
         segment = series[start:end]
         if end - start < 2 * min_size:
             return
