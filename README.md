@@ -56,17 +56,23 @@ To install the libraries:
 pip install pandas==3.0.3 numpy==2.4.6 scipy==1.18.0 statsmodels==0.14.6 arch==8.0.0 matplotlib==3.11.0 requests==2.34.2 openpyxl==3.1.5 xlrd==2.0.2 plotly==6.7.0 jupyter==1.1.1 ipykernel==7.4.0 pyyaml==6.0.3 nbformat==5.10.4 nbclient==0.11.0
 ```
 
+Alternatively, run this command from the main folder of the repository. It installs the same versions from the file `requirements.txt`:
+
+```
+pip install -r requirements.txt
+```
+
 ## 4. Step-by-step replication
 
 **Before you start:** open a terminal in the main folder of the repository. Every script finds the project folder by itself, so no path needs to be edited. Run the scripts in the order below. Each script reads files created by the earlier ones.
 
-The folders `data/raw/` and `data/clean/` already contain the files used in the paper. For that reason, **you can skip Step 0** and start at Step 1.
+**Which steps do you need?** The files created by Steps 0a and 1 are already saved in the repository, in `data/raw/` and `data/clean/`. Therefore, to reproduce the results of the paper, **start at Step 2 and run Steps 2 to 9 in order. You do not need an EIA API key or an internet connection for these steps.** Steps 0a and 1 are only needed if you want to download the data again from the original sources. In that case, follow this order: (1) get a free EIA API key at https://www.eia.gov/opendata/register.php, (2) run Step 0a, (3) run Step 1, and (4) continue with Step 2. Note that data downloaded again can differ from the data used in the paper, because the sources revise past values and add new months. For an exact match with the paper, use the files already saved in the repository. Step 0b (summary statistics from the data memo) is independent and can be run at any time.
 
 | Step | Command | What it does | Main outputs |
 |---|---|---|---|
-| 0a | `python code/script_00a_download_and_clean.py` | Downloads the raw series and builds the clean monthly files. It needs a free EIA key, set in the terminal first: `$env:EIA_API_KEY = "your_key"` (Windows PowerShell) or `export EIA_API_KEY="your_key"` (Mac and Linux). Use `--skip-download` to rebuild the clean files from the raw files already in the repository. This step is optional. | `data/raw/*`, `data/clean/state_monthly.csv`, `data/clean/national_monthly.csv` |
+| 0a | `python code/script_00a_download_and_clean.py` | **Optional.** Downloads the raw series again from the original sources and rebuilds the clean monthly files. It needs a free EIA API key (see above). Before running it, set the key in the terminal: `$env:EIA_API_KEY = "your_key"` (Windows PowerShell) or `export EIA_API_KEY="your_key"` (Mac and Linux). Add `--skip-download` to rebuild the clean files from the raw files already in the repository, without downloading anything. | `data/raw/*`, `data/clean/state_monthly.csv`, `data/clean/national_monthly.csv` |
 | 0b | `python code/script_00b_summary_stats_figure.py` | Summary statistics of the main REC series (data memo version) | `output/table1_rec_summary.csv`, `output/table1b_rec_nonhydro.csv`, `output/figure1_rec_raw.png` |
-| 1 | `python code/script_01b_add_pending_series.py` | Adds the state coincident index and the real electricity price. It needs an internet connection (FRED, no key). | Updates `data/clean/state_monthly.csv` |
+| 1 | `python code/script_01b_add_pending_series.py` | **Optional.** Adds the state coincident index and the real electricity price. Already included in the repository; run it only after Step 0a. It needs an internet connection (FRED, no key). | Updates `data/clean/state_monthly.csv` |
 | 2 | `python code/script_01c_regulatory_dummies.py` | Builds the regulatory event dummies | `data/clean/regulatory_dummies.csv`, `output/table5_regulatory_events.csv`, `output/figures/fig11_events_on_rec.png` |
 | 3 | `python code/script_02_descriptives_unit_roots.py` | Descriptive statistics and ADF and KPSS unit root tests | `output/table2_summary_stats.csv`, `output/table3_unit_root_tests.csv` |
 | 4 | `python code/script_03_visual_inspection_seasonality.py` | STL decomposition, seasonality screen, ACF and PACF | `output/table4_seasonality_screen.csv`, `output/figures/fig01` to `fig10` |
@@ -76,7 +82,7 @@ The folders `data/raw/` and `data/clean/` already contain the files used in the 
 | 8 | `python code/script_07_diagnosis_corrections.py` | Residual diagnosis and corrections (lag robustness, ADL check, Newey-West tests, ordering) | `output/table15` to `table20`, `output/figures/fig16` to `fig18` |
 | 9 | `python code/script_08_final_models.py` | Final models: VARX at 5 lags, VECM, GARCH, and forecast intervals | `output/table21` to `table28`, `output/figures/fig19` to `fig21` |
 
-Steps 3 to 9 take about two minutes in total. The `data/clean/` files in the repository already include the results of Steps 0a and 1, so both can be skipped. If you do run Step 0a, it rebuilds `data/clean/state_monthly.csv` without the coincident index and the real price, so you must then run Step 1 (and Step 2) before the other steps.
+Steps 2 to 9 take about two minutes in total. If you run Step 0a, it rebuilds `data/clean/state_monthly.csv` without the coincident index and the real price, so you must then run Step 1 before Step 2.
 
 **Dashboard.** After Step 9, render the dashboard from its own folder:
 
